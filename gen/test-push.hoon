@@ -110,11 +110,11 @@
 ::
 =/  cases=(list [@t ?])
   :~  :-  'body new-message'
-      .=  (body zod [%message '~nec' '~nec/170.1' ~ ~ ~])
+      .=  (body zod [%message '~nec' '~nec/170.1' ~ ~ ~ ~ ~])
       '{"event":"new-message","patp":"~zod","whom":"~nec","id":"~nec/170.1"}'
     ::
       :-  'body new-message on a reply'
-      .=  (body zod [%message 'chat/~nec/x' '~bus/170.3' `'~nec/170.1' ~ ~])
+      .=  (body zod [%message 'chat/~nec/x' '~bus/170.3' `'~nec/170.1' ~ ~ ~ ~])
       %+  rap  3
       :~  '{"event":"new-message","patp":"~zod","whom":"chat/~nec/x",'
           '"id":"~bus/170.3","parent":"~nec/170.1"}'
@@ -169,17 +169,29 @@
     ::
       :-  'gateway alert'
       .=  %:  gateway-body  zod  'h'  's'  ~  ~
-            [%message '~nec' '~nec/1' ~ `'~nec' `'hi']
+            [%message '~nec' '~nec/1' ~ `'~nec' ~ ~ `'hi']
           ==
       :-  ~
       %+  rap  3
       :~  '{"handle":"h","secret":"s","kind":"alert","patp":"~zod",'
-          '"whom":"~nec","postId":"~nec/1","title":"~nec","body":"hi"}'
+          '"whom":"~nec","postId":"~nec/1","title":"~nec","body":"hi",'
+          '"author":"~nec"}'
+      ==
+    ::
+      :-  'gateway alert with resolved title and avatar'
+      .=  %:  gateway-body  zod  'h'  's'  ~  ~
+            [%message '~nec' '~nec/1' ~ `'~nec' `'Jackson' `'https://cdn.example/a.jpg' `'hi']
+          ==
+      :-  ~
+      %+  rap  3
+      :~  '{"handle":"h","secret":"s","kind":"alert","patp":"~zod",'
+          '"whom":"~nec","postId":"~nec/1","title":"Jackson","body":"hi",'
+          '"author":"~nec","avatar":"https://cdn.example/a.jpg"}'
       ==
     ::
       :-  'gateway alert defaults and parent'
       .=  %:  gateway-body  zod  'h'  's'  ~  ~
-            [%message 'chat/~nec/x' '~bus/2' `'~nec/1' ~ ~]
+            [%message 'chat/~nec/x' '~bus/2' `'~nec/1' ~ ~ ~ ~]
           ==
       :-  ~
       %+  rap  3
@@ -721,13 +733,13 @@
     ::
       :-  'an alert to a counting iPhone carries the count'
       .=  %:  gateway-body  zod  'h'  's'  (sy 'badge' ~)  `4
-            [%message '~nec' '~nec/1' ~ `'~nec' `'hi']
+            [%message '~nec' '~nec/1' ~ `'~nec' ~ ~ `'hi']
           ==
       :-  ~
       %+  rap  3
       :~  '{"handle":"h","secret":"s","kind":"alert","patp":"~zod",'
           '"whom":"~nec","postId":"~nec/1","title":"~nec","body":"hi",'
-          '"badge":4}'
+          '"author":"~nec","badge":4}'
       ==
     ::
       :-  'a notice, to the gateway'
@@ -778,7 +790,7 @@
       =(~ (request zod up ~ [%badge 1]))
     ::
       :-  'what goes again, and on what answer'
-      ?&  (retryable [%message '~nec' '~nec/1' ~ ~ ~])
+      ?&  (retryable [%message '~nec' '~nec/1' ~ ~ ~ ~ ~])
           (retryable [%read '~nec'])
           (retryable [%badge 1])
           (retryable [%notice 'a' 'a' 't' 't' 'b' ~])
@@ -916,6 +928,32 @@
           ==
           =/  busy  (~(run by full) |=(y=sender y(cap 5)))
           ?=(~ (admit busy 'new' %new))
+      ==
+    ::
+      :-  'contact-profile reads v1 card, book overlay and v0 flat'
+      =/  v1
+        %-  j
+        '{"nickname":{"type":"text","value":"Jackson"},"avatar":{"type":"look","value":"https://img.example/1.jpg"}}'
+      =/  page
+        %-  j
+        '[{"nickname":{"type":"text","value":"Old"},"avatar":{"type":"look","value":"https://img.example/old.jpg"}},{"nickname":{"type":"text","value":"Pet"}}]'
+      =/  bad-av
+        %-  j
+        '{"nickname":{"type":"text","value":"Alice"},"avatar":{"type":"look","value":"http://insecure.example/a.png"}}'
+      =/  v0  (j '{"nickname":"Bob","avatar":"https://img.example/bob.png"}')
+      ?&  =([`'Jackson' `'https://img.example/1.jpg'] (contact-profile v1))
+          =([`'Pet' `'https://img.example/old.jpg'] (contact-profile page))
+          =([`'Alice' ~] (contact-profile bad-av))
+          =([`'Bob' `'https://img.example/bob.png'] (contact-profile v0))
+          =([~ ~] (contact-profile (j '[{},{}]')))
+      ==
+    ::
+      :-  'always-patp-of reads talon ui-prefs'
+      =/  on  (j '{"desk":{"ui-prefs":{"always-patp":"{\\"enabled\\":true}"}}}')
+      =/  off  (j '{"desk":{"ui-prefs":{"always-patp":"{\\"enabled\\":false}"}}}')
+      ?&  (always-patp-of on)
+          !(always-patp-of off)
+          !(always-patp-of (j '{"desk":{}}'))
       ==
   ==
 =/  bad  (murn cases |=([n=@t o=?] ?:(o ~ `n)))
