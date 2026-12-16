@@ -34,6 +34,8 @@
           id=@t
           parent=(unit @t)
           author=(unit @t)
+          title=(unit @t)
+          avatar=(unit @t)
           preview=(unit @t)
       ==
       [%read whom=@t]
@@ -340,15 +342,20 @@
     (weld who ~[['kind' (qt 'voip')] ['payload' (body our hint)]])
   ::
       %message
+    =/  shown=@t
+      ?^  title.hint  u.title.hint
+      (fall author.hint (scot %p our))
     :-  ~
     %-  obj
     ;:  weld
       who
       ~[['kind' (qt 'alert')] ['patp' patp] ['whom' (qt whom.hint)]]
       ~[['postId' (qt id.hint)]]
-      ~[['title' (qt (fall author.hint (scot %p our)))]]
+      ~[['title' (qt shown)]]
       ~[['body' (qt (fall preview.hint 'New message'))]]
       ?~(parent.hint ~ ~[['parent' (qt u.parent.hint)]])
+      ?~(author.hint ~ ~[['author' (qt u.author.hint)]])
+      ?~(avatar.hint ~ ~[['avatar' (qt u.avatar.hint)]])
       count
     ==
   ::
@@ -688,6 +695,71 @@
   ?^  own  `[u.own %.n]
   ?~  group  ~
   (bind (level-of jon (cat 3 'group/' u.group)) |=(l=@t [l %.y]))
+::
+::  +always-patp-of: whether Talon's owner chose to hide nicknames and
+::  show ship handles everywhere (desk %talon, bucket ui-prefs, entry
+::  "always-patp", JSON string {"enabled":true} or object).
+::
+++  always-patp-of
+  |=  jon=json
+  ^-  ?
+  =/  v  (at jon ~['desk' 'ui-prefs' 'always-patp'])
+  =/  w  ?^(v v (at jon ~['ui-prefs' 'always-patp']))
+  ?~  w  %.n
+  =/  entry=(unit json)
+    ?.  ?=([%s *] u.w)  w
+    (de:json:html p.u.w)
+  ?~  entry  %.n
+  =(`[%b %.y] (at u.entry ~['enabled']))
+::
+::  +valid-avatar: an HTTPS avatar URL safe to hand to the gateway and
+::  an iPhone's Notification Service Extension.
+::
+++  avatar-cap  2.048
+++  valid-avatar
+  |=  url=@t
+  ^-  ?
+  ?&  (lte (met 3 url) avatar-cap)
+      (gth (met 3 url) 8)
+      =('https://' (end [3 8] url))
+      (levy (trip url) |=(c=@tD (gth c 32)))
+  ==
+::
+::  +contact-field: read a non-empty text field from a %contacts entry,
+::  whether v1 typed ({"nickname":{"type":"text","value":"..."}}) or
+::  v0 flat ({"nickname":"..."}).
+::
+++  contact-field
+  |=  [jon=json key=@t]
+  ^-  (unit @t)
+  =/  v  (cord-at jon ~[key 'value'])
+  =/  w  ?^(v v (cord-at jon ~[key]))
+  ?~  w  ~
+  ?:  =('' u.w)  ~
+  w
+::
+::  +contact-profile: sender nickname and avatar URL from a %contacts
+::  scry JSON. Accepts a contact-1 / v0 object, or a contact-page-0
+::  [con, mod] array where mod overrides con.
+::
+++  contact-profile
+  |=  jon=json
+  ^-  [name=(unit @t) avatar=(unit @t)]
+  =/  pick
+    |=  [a=(unit @t) b=(unit @t)]
+    ^-  (unit @t)
+    ?^(a a b)
+  =/  raw=[name=(unit @t) avatar=(unit @t)]
+    ?.  ?=([%a *] jon)
+      [(contact-field jon 'nickname') (contact-field jon 'avatar')]
+    =/  con=(unit json)  ?~(p.jon ~ `i.p.jon)
+    =/  mod=(unit json)  ?~(p.jon ~ ?~(t.p.jon ~ `i.t.p.jon))
+    :-  (pick (biff mod |=(j=json (contact-field j 'nickname'))) (biff con |=(j=json (contact-field j 'nickname'))))
+    (pick (biff mod |=(j=json (contact-field j 'avatar'))) (biff con |=(j=json (contact-field j 'avatar'))))
+  :-  name.raw
+  ?~  avatar.raw  ~
+  ?.  (valid-avatar u.avatar.raw)  ~
+  avatar.raw
 ::
 ::  +reach: when the owner can be reached, as Talon keeps it: the
 ::  "reach" entry of %settings' desk %talon, bucket ui-prefs, a string
