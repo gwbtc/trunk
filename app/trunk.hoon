@@ -713,14 +713,16 @@
 ::  caps a dead host at about 24 queued peeks a day per line.
 ++  peek-hold  ~h1
 ::  +prune-peeking: drop peeks older than +peek-hold. Called before the
-::  gate, so the map cannot grow past the peeks of one hour.
+::  gate, so the map cannot grow past the peeks of one hour. A peek
+::  dated after now, as after the clock went back, is dropped too:
+::  kept, it would hold that line until the clock caught up.
 ++  prune-peeking
   |=  [peeking=(map [=ship name=@t] @da) now=@da]
   ^-  (map [=ship name=@t] @da)
   %-  ~(gas by *(map [=ship name=@t] @da))
   %+  skim  ~(tap by peeking)
   |=  [k=[=ship name=@t] t=@da]
-  ?|((gth t now) (lth (sub now t) peek-hold))
+  ?&((lte t now) (lth (sub now t) peek-hold))
 ::  +stamp-asked: the %11 set becomes a map dated now, so anything
 ::  genuinely in flight across the upgrade survives one TTL rather
 ::  than being dropped on the floor.

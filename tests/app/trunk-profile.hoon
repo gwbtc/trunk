@@ -464,6 +464,23 @@
   =^  d1  ag  (ask ag (at ~d1) 'b')
   =^  d2  ag  (ask ag (at (add ~d1 ~m30)) 'b')
   =^  d3  ag  (ask ag (at (add ~d1 (add ~h1 ~m1))) 'b')
+  ::  an ack for the older peek, on its own date, still clears the line
+  =/  wd1  (sent d1)
+  ?>  ?=([* ~] wd1)
+  =^  d4  ag  (ack ag i.wd1 |)
+  =^  d5  ag  (ask ag (at (add ~d1 (add ~h1 ~m2))) 'b')
+  ::  a line with an empty name: its ack is read back and clears it
+  =^  e1  ag  (ask ag (at ~d2) '')
+  =/  we  (sent e1)
+  ?>  ?=([* ~] we)
+  =^  e2  ag  (ack ag i.we |)
+  =^  e3  ag  (ask ag (at (add ~d2 ~m1)) '')
+  ::  two lines of one host are held apart
+  =^  f1  ag  (ask ag (at ~d3) 'x')
+  =^  f2  ag  (ask ag (at ~d3) 'y')
+  ::  the clock went back: a peek dated ahead does not hold the line
+  =^  g1  ag  (ask ag (at ~d5) 'z')
+  =^  g2  ag  (ask ag (at ~d4) 'z')
   ;:  weld
     %+  expect-eq  !>(1)  !>((lent w1))
     %+  expect-eq  !>(~)  !>((sent c2))
@@ -478,6 +495,13 @@
     %+  expect-eq  !>(1)  !>((lent (sent d1)))
     %+  expect-eq  !>(~)  !>((sent d2))
     %+  expect-eq  !>(1)  !>((lent (sent d3)))
+    %+  expect-eq  !>(1)  !>((lent (sent d5)))
+    %+  expect-eq  !>(1)  !>((lent we))
+    %+  expect-eq  !>(1)  !>((lent (sent e3)))
+    %+  expect-eq  !>(1)  !>((lent (sent f1)))
+    %+  expect-eq  !>(1)  !>((lent (sent f2)))
+    %+  expect-eq  !>(1)  !>((lent (sent g1)))
+    %+  expect-eq  !>(1)  !>((lent (sent g2)))
   ==::
 ::  a held ask still counts as asked: the host that comes back after
 ::  +asked-ttl and refuses is heard, because the held ask restamped it
