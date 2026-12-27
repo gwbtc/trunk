@@ -67,7 +67,7 @@ Every choice is a hash of the seed and the step, so a failure's seed and step re
 
 A few faults do not build, which the runner says. Neither this suite nor `mutate-events.py` covers the push code. The next suite does.
 
-`tests/app/trunk-profile.hoon` drives the agent the same way, with random `%activity` posts and a mock that answers for `%settings` and `%contacts`. It checks each push body against a model, that a failed push goes again unchanged, and that the agent makes no scry that could block. `test-upgrades` loads states 15 to 22 with random pushes in flight and compares the whole new state. It hands the agent bare nouns, so it does not check that the types an old state is read with are the ones it was saved with. For that, install the released version on a ship and upgrade it.
+`tests/app/trunk-profile.hoon` drives the agent the same way, with random `%activity` posts and a mock that answers for `%settings` and `%contacts`. It checks each push body against a model, that a failed push goes again unchanged, and that the agent makes no scry that could block. `test-upgrades` loads states 15 to 23 with random pushes in flight and compares the whole new state. `test-peek-once` and `test-held-peek-keeps-ask` cover the %peek-room hold. It hands the agent bare nouns, so it does not check that the types an old state is read with are the ones it was saved with. For that, install the released version on a ship and upgrade it.
 
 ## Ship tests
 

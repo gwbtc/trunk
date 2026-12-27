@@ -707,11 +707,13 @@
 ::
 ::  How long a peek we sent counts as still waiting on its ack. Ames
 ::  keeps the message and retries it until the host takes it, so one is
-::  enough; this bound only means a lost ack cannot silence peeks to
-::  that host for good.
-++  peek-hold  ~d1
+::  enough. If the host's ship is up but its flow is wedged, no ack ever
+::  comes and every ask is swallowed until this runs out, so it is an
+::  hour, not longer: a user waits on a line that exists. An hour still
+::  caps a dead host at about 24 queued peeks a day per line.
+++  peek-hold  ~h1
 ::  +prune-peeking: drop peeks older than +peek-hold. Called before the
-::  gate, so the map cannot grow past the peeks of one day.
+::  gate, so the map cannot grow past the peeks of one hour.
 ++  prune-peeking
   |=  [peeking=(map [=ship name=@t] @da) now=@da]
   ^-  (map [=ship name=@t] @da)
@@ -1421,8 +1423,11 @@
       ::  that stays silent. The wire carries a date all the same, so
       ::  each peek is its own flow: one wedged flow then costs only
       ::  until +peek-hold runs out, because the next peek escapes it.
+      ::  A held ask still restamps asked, without sending, so a host
+      ::  that returns after +asked-ttl and refuses has its %deny taken.
       =.  peeking.state  (prune-peeking peeking.state now.bowl)
-      ?:  (~(has by peeking.state) [host.act name.act])  `this
+      ?:  (~(has by peeking.state) [host.act name.act])
+        `this(asked.state (~(put by (prune-asked asked.state now.bowl)) [host.act name.act] now.bowl))
       :-  ~[(peek-card:hc host.act name.act)]
       %=  this
         asked.state    (~(put by (prune-asked asked.state now.bowl)) [host.act name.act] now.bowl)

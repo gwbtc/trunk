@@ -375,8 +375,8 @@ Every action a client can poke works by hand, and a few are genuinely useful for
 ::  path for a missed invitation: a member whose ship had no %trunk
 ::  when the host announced (or whose announce was lost) has no other
 ::  way to learn of the line. A member's peek is answered %announce.
-::  A peek the host's ship has not yet acked is not sent again for a
-::  day: ames keeps it and delivers it when the host returns.
+::  A peek is not sent again until the host's ship acks it, or an hour
+::  passes: ames keeps it and delivers it when the host returns.
 :trunk &trunk-action [%peek-room ~zod 'lounge']
 
 ::  bind a hosted room's roster to a group, and unbind it. A room
