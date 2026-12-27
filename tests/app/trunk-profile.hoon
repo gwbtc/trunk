@@ -377,7 +377,7 @@
     +:(~(on-poke base b(src ~nec)) %trunk-signal !>(`sig:trunk`[%ring 'c1']))
   =/  fields=(list *)
     =/  n=*  q:~(on-save base (bowl-at now-at /))
-    =/  i  27
+    =/  i  28
     |-  ^-  (list *)
     ?:  =(0 i)  ~[n]
     ?>  ?=(^ n)
@@ -389,9 +389,9 @@
     ?~  t.l  i.l
     [i.l $(l t.l)]
   ::  the fields each version lacks at its end, as they start out
-  =/  tail=(list *)  ~[~ ~ ~ ~ ~ ~ '' ~ ~]
+  =/  tail=(list *)  ~[~ ~ ~ ~ ~ ~ '' ~ ~ ~]
   =/  all=(list [ver=@ had=@])
-    ~[[16 20] [17 23] [18 24] [19 24] [20 26] [21 27] [22 28] [15 19]]
+    ~[[16 20] [17 23] [18 24] [19 24] [20 26] [21 27] [22 28] [23 28] [15 19]]
   %-  zing
   %+  turn  all
   |=  [ver=@ had=@]
@@ -406,13 +406,120 @@
     |=  [v=* f=*]
     ^-  (list *)
     (zing `(list (list *))`~[~[v] (swag [1 17] fields) ~[f] (slag 19 fields)])
-  =/  old  (tuple (scag had (put ver was)))
+  ::  %23 already holds pushes in the shape they have now, so the
+  ::  old state's flight is the new one's, not the one to be upgraded
+  =/  old  (tuple (scag had (put ver ?:(=(23 ver) now was))))
   =/  new
     %-  tuple
-    %+  weld  (scag had (put 23 now))
+    %+  weld  (scag had (put 24 now))
     (slag (sub had 19) tail)
   =/  got  (mule |.(+:(~(on-load base (bowl-at now-at /)) [%void old])))
   ?:  ?=(%| -.got)  ~[leaf+"%{(a-co:co ver)}, seed {<seed>}: did not load"]
   ?:  =(new q:~(on-save p.got (bowl-at now-at /)))  ~
   ~[leaf+"%{(a-co:co ver)}, seed {<seed>}: not the state it should be"]
+::
+::  %peek-room to a silent host: one peek goes out, the rest are held
+::  until the host's ship acks it (or acks it with a nack), and then a
+::  new one goes out again. The hold ends after an hour.
+++  test-peek-once
+  =/  host=ship  ~nec
+  =/  at  |=(d=@dr (add now-at d))
+  =/  ask
+    |=  [ag=agent:gall now=@da name=@t]
+    ^-  out
+    %.  [%trunk-action !>(`action:trunk`[%peek-room host name])]
+    ~(on-poke ag (bowl-at now /eyre))
+  ::  the peeks among a poke's cards, with their wires
+  =/  sent
+    |=  cs=(list card:agent:gall)
+    ^-  (list wire)
+    %+  murn  cs
+    |=  c=card:agent:gall
+    ?.  ?=([%pass [%peek @ @ *] %agent * %poke *] c)  ~
+    `p.c
+  =/  ag=agent:gall  +:~(on-init agent (bowl-at now-at /))
+  =^  c1  ag  (ask ag now-at 'a')
+  =/  w1  (sent c1)
+  =^  c2  ag  (ask ag (at ~m1) 'a')
+  =^  c3  ag  (ask ag (at ~m2) 'a')
+  ::  a poke-ack on that peek's wire, as the host's ship answers it
+  =/  ack
+    |=  [ag=agent:gall w=wire nack=?]
+    ^-  out
+    %.  [w [%poke-ack ?:(nack `~[leaf+"no"] ~)]]
+    ~(on-agent ag (bowl-at (at ~m3) /))
+  ?>  ?=([* ~] w1)
+  =^  c4  ag  (ack ag i.w1 |)
+  =^  c5  ag  (ask ag (at ~m4) 'a')
+  =/  w5  (sent c5)
+  ::  a nack clears it too, and tells the client the host is unreachable
+  ?>  ?=([* ~] w5)
+  =^  c6  ag  (ack ag i.w5 &)
+  =^  c7  ag  (ask ag (at ~m5) 'a')
+  ::  an ack nobody waits on, and one whose wire we cannot read, are
+  ::  not a crash
+  =/  odd  (mule |.((ack ag /peek/nec %.n)))
+  =/  odd2  (mule |.((ack ag /peek/not-a-ship/a/x %.n)))
+  ::  with no ack at all the hold ends after an hour
+  =^  d1  ag  (ask ag (at ~d1) 'b')
+  =^  d2  ag  (ask ag (at (add ~d1 ~m30)) 'b')
+  =^  d3  ag  (ask ag (at (add ~d1 (add ~h1 ~m1))) 'b')
+  ::  an ack for the older peek, on its own date, still clears the line
+  =/  wd1  (sent d1)
+  ?>  ?=([* ~] wd1)
+  =^  d4  ag  (ack ag i.wd1 |)
+  =^  d5  ag  (ask ag (at (add ~d1 (add ~h1 ~m2))) 'b')
+  ::  a line with an empty name: its ack is read back and clears it
+  =^  e1  ag  (ask ag (at ~d2) '')
+  =/  we  (sent e1)
+  ?>  ?=([* ~] we)
+  =^  e2  ag  (ack ag i.we |)
+  =^  e3  ag  (ask ag (at (add ~d2 ~m1)) '')
+  ::  two lines of one host are held apart
+  =^  f1  ag  (ask ag (at ~d3) 'x')
+  =^  f2  ag  (ask ag (at ~d3) 'y')
+  ::  the clock went back: a peek dated ahead does not hold the line
+  =^  g1  ag  (ask ag (at ~d5) 'z')
+  =^  g2  ag  (ask ag (at ~d4) 'z')
+  ;:  weld
+    %+  expect-eq  !>(1)  !>((lent w1))
+    %+  expect-eq  !>(~)  !>((sent c2))
+    %+  expect-eq  !>(~)  !>((sent c3))
+    %+  expect-eq  !>(~)  !>(c4)
+    %+  expect-eq  !>(1)  !>((lent w5))
+    ::  the nack's fact
+    %+  expect-eq  !>(&)  !>(?=(^ c6))
+    %+  expect-eq  !>(1)  !>((lent (sent c7)))
+    %+  expect-eq  !>(&)  !>(-.odd)
+    %+  expect-eq  !>(&)  !>(-.odd2)
+    %+  expect-eq  !>(1)  !>((lent (sent d1)))
+    %+  expect-eq  !>(~)  !>((sent d2))
+    %+  expect-eq  !>(1)  !>((lent (sent d3)))
+    %+  expect-eq  !>(1)  !>((lent (sent d5)))
+    %+  expect-eq  !>(1)  !>((lent we))
+    %+  expect-eq  !>(1)  !>((lent (sent e3)))
+    %+  expect-eq  !>(1)  !>((lent (sent f1)))
+    %+  expect-eq  !>(1)  !>((lent (sent f2)))
+    %+  expect-eq  !>(1)  !>((lent (sent g1)))
+    %+  expect-eq  !>(1)  !>((lent (sent g2)))
+  ==::
+::  a held ask still counts as asked: the host that comes back after
+::  +asked-ttl and refuses is heard, because the held ask restamped it
+::  and a later ask's pruning did not drop it
+++  test-held-peek-keeps-ask
+  =/  at  |=(d=@dr (add now-at d))
+  =/  ask
+    |=  [ag=agent:gall now=@da name=@t]
+    ^-  out
+    %.  [%trunk-action !>(`action:trunk`[%peek-room ~nec name])]
+    ~(on-poke ag (bowl-at now /eyre))
+  =/  ag=agent:gall  +:~(on-init agent (bowl-at now-at /))
+  =^  *  ag  (ask ag now-at 'a')
+  =^  *  ag  (ask ag (at ~m4) 'a')
+  =^  *  ag  (ask ag (at ~m8) 'b')
+  =/  b  (bowl-at (at ~m9) /ames)
+  =/  got
+    %.  [%trunk-room !>(`room-sig:trunk`[%deny 'a' 'no'])]
+    ~(on-poke ag b(src ~nec))
+  %+  expect-eq  !>(&)  !>(?=(^ -.got))
 --
