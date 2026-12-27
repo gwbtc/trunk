@@ -522,4 +522,101 @@
     %.  [%trunk-room !>(`room-sig:trunk`[%deny 'a' 'no'])]
     ~(on-poke ag b(src ~nec))
   %+  expect-eq  !>(&)  !>(?=(^ -.got))
+::
+::  The %21 that live ships hold: wire 19's release saved it from the
+::  push-profile branch, so it has the widened %message hints and no
+::  listeners, 26 elements. This tree's own %21 has 27. Built as that
+::  release's +on-save made it, from this agent's own state with the
+::  last three fields cut off.
+++  test-live-21
+  =/  base=agent:gall  (fresh =+(c=*case c(ios &, droid &)))
+  =/  do
+    |=  [ag=agent:gall act=action:trunk]
+    +:(~(on-poke ag (bowl-at now-at /eyre)) %trunk-action !>(act))
+  =.  base  (do base [%set-call-mode %allow])
+  =.  base  (do base [%allow ~nec])
+  =.  base  (do base [%block ~bus])
+  =.  base  (do base [%push-kinds [& | %mentions & & | &]])
+  =.  base  (do base [%set-origin 'https://ship.example.org'])
+  =.  base  (do base [%open-room 'a' 'mine' (sy ~nec ~) ~])
+  =.  base  (do base [%invite-guests 'a' & 3.600 5])
+  =.  base  (do base [%guest-link 'perm' 'a' &])
+  =.  base  (do base [%push-notice-as 'cal' 'cal-1' 'Leave' 'Now' ~])
+  =.  base  (do base [%peek-room ~nec 'room'])
+  =/  fields0=(list *)
+    =/  n=*  q:~(on-save base (bowl-at now-at /))
+    =/  i  28
+    |-  ^-  (list *)
+    ?:  =(0 i)  ~[n]
+    ?>  ?=(^ n)
+    [-.n $(n +.n, i (dec i))]
+  ::  the public address is set here, so that it is not empty
+  =/  fields=(list *)
+    (weld (scag 25 fields0) `(list *)`[%'https://ship.example.org' (slag 26 fields0)])
+  ::  every field the test means to keep is filled: hosted, asked, push,
+  ::  log, meta, senders, invites, links
+  =/  filled=?
+    %+  levy  `(list @)`~[3 5 10 14 15 19 20 23]
+    |=(i=@ ?=(^ (snag i fields)))
+  =/  tuple
+    |=  l=(list *)
+    ^-  *
+    ?~  l  !!
+    ?~  t.l  i.l
+    [i.l $(l t.l)]
+  =/  put
+    |=  [v=* f=*]
+    ^-  (list *)
+    (zing `(list (list *))`~[~[v] (swag [1 17] fields) ~[f] (slag 19 fields)])
+  =/  load
+    |=  old=*
+    ^-  (each [cards=(list card:agent:gall) state=*] tang)
+    =/  got  (mule |.((~(on-load base (bowl-at now-at /)) [%void old])))
+    ?:  ?=(%| -.got)  [%| p.got]
+    [%& -.p.got q:~(on-save +.p.got (bowl-at now-at /))]
+  ::  a %message with a title and a picture, as wire 22 pushes them
+  =/  hint
+    [%message '~bus' '~bus/2' `'~nec/1' `'~bus' `'Bus Rider' `'https://a.example/a.png' `'hi']
+  =/  flight=*  (~(put by *(map @uv *)) [`@uv`0xabc ['phone' 0xabc hint 2]])
+  =/  live=*  (tuple (scag 26 (put 21 flight)))
+  =/  want=*  (tuple (weld (scag 26 (put 24 flight)) `(list *)`~[~ ~ ~]))
+  =/  got  (load live)
+  ::  the %20 branch's cards, for the same push devices and rooms
+  =/  old20=*  (tuple (scag 26 (put 20 (~(put by *(map @uv *)) [`@uv`0xabc ['phone' 0xabc [%read '~bus'] 1]]))))
+  =/  got20  (load old20)
+  ::  this tree's %21: 27 elements with listeners, and the older hints
+  =/  [was=(map @uv *) now=(map @uv *)]  (pushes 1 |)
+  =/  hear  (~(put by *(map @t ?)) ['hall' &])
+  =/  main21=*
+    =/  l  (put 21 was)
+    (tuple (scag 27 (weld (scag 26 l) `(list *)`[hear (slag 27 l)])))
+  =/  want-main=*
+    =/  l  (put 24 now)
+    (tuple (weld (scag 26 l) `(list *)`~[hear ~ ~]))
+  ::  a %21 of the wrong length, or that does not fit the live type, must
+  ::  not be taken for the live one
+  =/  not-live
+    |=  old=*
+    ^-  ?
+    =/  r  (load old)
+    ?:  ?=(%| -.r)  &
+    !=(state.p.r want)
+  ;:  weld
+    %+  expect-eq  !>(&)  !>(filled)
+    %+  expect-eq  !>(&)  !>(?=(%& -.got))
+    ?.  ?=(%& -.got)  ~
+    ;:  weld
+      %+  expect-eq  !>(want)  !>(state.p.got)
+      ?.  ?=(%& -.got20)  ~[leaf+"the %20 load crashed"]
+      %+  expect-eq  !>(cards.p.got20)  !>(cards.p.got)
+    ==
+    ::  this tree's own %21 keeps its listeners and its hints upgrade
+    =/  m  (load main21)
+    ?.  ?=(%& -.m)  ~[leaf+"this tree's %21 did not load"]
+    %+  expect-eq  !>(want-main)  !>(state.p.m)
+    %+  expect-eq  !>(&)  !>((not-live (tuple (scag 25 (put 21 flight)))))
+    %+  expect-eq  !>(&)  !>((not-live (tuple (scag 26 (put 21 'junk')))))
+    %+  expect-eq  !>(&)  !>((not-live (tuple (scag 28 (put 21 flight)))))
+    %+  expect-eq  !>(&)  !>((not-live (tuple (weld (scag 26 (put 21 flight)) `(list *)`~[%x]))))
+  ==
 --
