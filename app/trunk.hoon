@@ -1418,8 +1418,9 @@
       ::  A peek that is still waiting for its ack is not sent again.
       ::  Ames holds it and delivers it when the host comes back, and
       ::  a new message each time piled up without limit for a host
-      ::  that stays silent. It rides one wire per line, with no date,
-      ::  so its ack says which peek was taken.
+      ::  that stays silent. The wire carries a date all the same, so
+      ::  each peek is its own flow: one wedged flow then costs only
+      ::  until +peek-hold runs out, because the next peek escapes it.
       =.  peeking.state  (prune-peeking peeking.state now.bowl)
       ?:  (~(has by peeking.state) [host.act name.act])  `this
       :-  ~[(peek-card:hc host.act name.act)]
@@ -2187,7 +2188,9 @@
     ::  The host's ship took a peek, or refused it. Either way it is no
     ::  longer waiting, so the next ask may send again. A wire we cannot
     ::  read is ignored: a crash here would close the subscription.
-    ?:  ?=([%peek @ @ ~] wire)
+    ::  The date on the wire is not matched: an ack for an older peek
+    ::  still means the host is answering.
+    ?:  ?=([%peek @ @ *] wire)
       =/  who  (slaw %p i.t.wire)
       =/  name  (slaw %t i.t.t.wire)
       ?~  who  `this
@@ -2421,13 +2424,16 @@
   ^-  wire
   /room/(scot %p who)/(scot %da now.bowl)
 ::
-::  +peek-card: a peek on its own fixed wire. Unlike +room-wire it has
-::  no date, because the gate in %peek-room sends one at a time per line.
+::  +peek-card: a peek, on a wire named for the line and dated like
+::  +room-wire's, so each peek is its own flow. The gate in %peek-room
+::  sends one at a time per line, but a flow that wedged would hold
+::  every later peek on a fixed wire. With the date the next peek after
+::  +peek-hold escapes it.
 ::
 ++  peek-card
   |=  [host=ship name=@t]
   ^-  card
-  :*  %pass  /peek/(scot %p host)/(scot %t name)
+  :*  %pass  /peek/(scot %p host)/(scot %t name)/(scot %da now.bowl)
       %agent  [host %trunk]  %poke  %trunk-room  !>(`room-sig:trunk`[%peek name])
   ==
 ::
