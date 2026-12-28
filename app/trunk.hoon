@@ -587,6 +587,86 @@
       waiting=(map ship [id=@t at=@da offer=(unit [sdp=@t fpr=@t])])
       peeking=(map [=ship name=@t] @da)
   ==
+::  The %21 that wire 19's release saved on live ships. Two states were
+::  called %21. That release was built from the push-profile branch
+::  (PR #24), where %21 widened the %message hints in flight with the
+::  sender's title and avatar. The call-event branch (PR #28) and the
+::  replayed ring (PR #31) took %21 and %22 for themselves before #24
+::  landed, and #24 was renumbered to %23. So a ship that never took
+::  those two holds a %21 with the widened hints and no `listeners`,
+::  while this tree's %21 has `listeners` and the older hints. Their
+::  tags are the same and a type check passes for either, so +on-load
+::  tells them apart by the noun (see there). Every type below is
+::  pinned to what that release saved, as AGENTS.md says, so that a
+::  later change to +hint, +sender and the rest cannot stop it loading.
++$  flight-21-live  [id=@t target=@ hint=hint-21-live tries=@ud]
++$  hint-21-live
+  $%  $:  %message
+          whom=@t
+          id=@t
+          parent=(unit @t)
+          author=(unit @t)
+          title=(unit @t)
+          avatar=(unit @t)
+          preview=(unit @t)
+      ==
+      [%read whom=@t]
+      [%ring from=@p id=@t]
+      [%ring-cancel id=@t reason=@t]
+      [%test nonce=@t]
+      [%notice from=@t via=@t tag=@t title=@t body=@t open=json]
+      [%badge n=@ud]
+  ==
++$  rung-21-live  (map @t [at=@da answered=? to=(set @t)])
++$  meta-21-live
+  $:  registered=@da
+      sent=(unit [at=@da kind=@tas])
+      last=(unit [at=@da code=@ud])
+  ==
++$  drop-21-live  [at=@da id=@t platform=@tas reason=@t]
++$  badge-21-live  [n=(unit @ud) sent=(map @t @ud) timer=(unit @da)]
++$  sender-21-live
+  $:  name=@t
+      agent=@tas
+      allowed=?
+      first=@da
+      last=(unit @da)
+      hour=[start=@da n=@ud]
+      sent=@ud
+      held=@ud
+      waiting=(list [tag=@t title=@t body=@t open=json])
+      waited=@ud
+      timer=(unit @da)
+      cap=@ud
+  ==
++$  state-21-live
+  $:  %21
+      ice=(list ice-server:trunk)
+      sfu=sfu-config:trunk
+      hosted=(map @t room:trunk)
+      known=lines:trunk
+      asked=(map [=ship name=@t] @da)
+      pol=policy:trunk
+      present=(map @t (map ship @da))
+      recording=(map @t (map ship @da))
+      beat=(unit @da)
+      push=(map @t push-device:trunk)
+      seen=(map @t @da)
+      rung=rung-21-live
+      kinds=push-kinds:trunk
+      log=(list push-note:trunk)
+      meta=(map @t meta-21-live)
+      drops=(list drop-21-live)
+      badge=badge-21-live
+      flight=(map @uv flight-21-live)
+      senders=(map @t sender-21-live)
+      invites=(map @t invite:trunk)
+      apps=(map [app=@t room=@t] app-room:trunk)
+      hosts=(map @t ?)
+      links=(map @t guest-link:trunk)
+      app-links=(map @t app-link:trunk)
+      origin=@t
+  ==
 +$  card  card:agent:gall
 ::  the actions another agent may send for its own rooms (wire 16)
 +$  app-tag
@@ -764,6 +844,14 @@
 ::  Always assign this explicitly. Never lean on the bunt of
 ::  +$ policy, which forks to %allow and locks the ship down.
 ++  open-policy  `policy:trunk`[%open ~ ~]
+::  +spine-len: how many elements a tuple has, counting its last one.
+::  +on-load uses it to tell the %21 that has listeners from the %21
+::  that has none.
+++  spine-len
+  |=  n=*
+  ^-  @ud
+  ?@  n  1
+  +($(n +.n))
 --
 =|  state-24
 =*  state  -
@@ -789,6 +877,30 @@
 ++  on-load
   |=  old-vase=vase
   ^-  (quip card _this)
+  ::  The live %21 (see state-21-live) has the tag %21 and 26 elements,
+  ::  one fewer than this tree's %21. Tell them apart by the noun, not
+  ::  by its type: a vase of the void type nests in every type, and a
+  ::  nest check passes for both shapes. A %21 of any other length, or
+  ::  one that does not fit the live type, goes the normal way and is
+  ::  refused there, as before. This runs first and never crashes.
+  =/  live=(unit state-21-live)
+    ?.  ?&(?=(^ q.old-vase) =(%21 -.q.old-vase) =(26 (spine-len q.old-vase)))  ~
+    (mole |.(;;(state-21-live q.old-vase)))
+  ?^  live
+    ::  the %20 branch's cards: re-arm the activity watch and the groups
+    ::  mirror, which every state that predates them needs
+    =/  o=state-21-live  u.live
+    :-  :-  bind-card:hc
+        (weld (activity-cards:hc push.o) (mirror-sub-cards:hc hosted.o))
+    %=  this
+      state
+    :*  %24  ice.o  sfu.o  hosted.o
+        known.o  asked.o  pol.o
+        present.o  recording.o  beat.o
+        push.o  seen.o  rung.o  kinds.o  log.o
+        meta.o  drops.o  badge.o  flight.o  senders.o
+        invites.o  apps.o  hosts.o  links.o  app-links.o  origin.o  ~  ~  ~
+    ==  ==
   =/  old  !<(versioned-state old-vase)
   ::  every load binds /apps/trunk again; eyre keeps it ours
   =-  [[bind-card:hc -<] ->]
