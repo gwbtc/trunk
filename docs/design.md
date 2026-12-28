@@ -106,7 +106,7 @@ One sidecar anywhere between two callers covers that call, so running one upgrad
 
 - The `%trunk` desk, at this repo's root. `app/trunk.hoon` routes signals, mints room tickets, sends push hints and serves the owner's page (`app/trunk/page.html`, with the tile's `icon.svg`). It also serves the public guest page (`app/trunk/guest.html`, with `guest.js` and `guest.css`, which a call server also serves at `/join/` for apps' links). `lib/trunk-jwt.hoon` signs the Galène JWTs. `lib/trunk-push.hoon` decides what wakes a phone and builds the bytes that do it. `lib/trunk-guest.hoon` decides who a guest link seats, and [`docs/guest-seats.md`](guest-seats.md) has the design. `lib/trunk-json.hoon` is the wire's source of truth. `mar/trunk/*` are the eyre-facing and ship-to-ship marks. The desk is not self-contained. The README's "The desk" lists what to copy from `%base` and `%landscape`.
 - `sidecar/`: compose file and setup for coturn + Galène, and the listen page.
-- `gen/trunk/policy.hoon`: a dojo read-out of the call policy, which the trunk page does not show.
+- `gen/trunk/policy.hoon` shows the call policy in the dojo.
 
 Talon's side, in nisfeb/talon:
 
@@ -144,7 +144,7 @@ Deliberately, the agent knows nothing about `%contacts`. Making "contacts only" 
 
 ### Reading and editing it
 
-The call policy has no UI in `%trunk`. The trunk page (wire 12) covers push notifications, their debugging and guests, not who may ring. Talon renders the policy under Settings, "Who can call you". Outside Talon:
+Open **Call access** on the Trunk page or **Who can call you** in Talon settings. These dojo commands read and edit the same policy.
 
 ```dojo
 ::  read

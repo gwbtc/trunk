@@ -10,7 +10,7 @@ This is a general feature, not a MUD feature. A ship that can put a grandparent,
 
 This is the whole recipe for replacing a Google Meet style meeting.
 
-1. **One party line and one permanent link per meeting.** On the trunk page (`/apps/trunk`), under Guests, pick "New line…" as the party line and give it a title, such as "Groundwire standup". Under "Members from Talon", pick the Tlon group whose members should join from Talon as themselves, or leave it at Nobody. A ship outside that group can still use the link, and shows as a guest. Give the link a name, such as `groundwire-standup`, and press Make a permanent link. The page opens the line, binds it to the group and makes the link. A line stays open until you close it. The link never expires and has no seat limit. You can also make a link for a line you already host, or open the line from Talon or the dojo first.
+1. **One party line and one permanent link per meeting.** In Trunk (`/apps/trunk`), open **Guest links** and choose **New link**. Select **New line…** and give it a title or choose an existing line. For a new line you can choose a Tlon group whose members should join as themselves. Others can still follow the link as guests. Choose **Permanent link**, enter a name such as `groundwire-standup` and press **Create link**. The permanent link has no seat limit or expiry.
 2. **Copy or share the link.** Each link on the trunk page has Copy, and on a phone Share, which opens the phone's share sheet.
 3. **Put the link in the calendar series**, once. People with no ship open it at meeting time in any browser, type a name and join. People with ships join the line from Talon as themselves.
 4. **Leave the line open between meetings.** Closing it, from Talon, the dojo or the trunk page, ends its links, and a calendar link then stops working. To bring one back, open the line and make the link again under the same name.
@@ -186,7 +186,7 @@ The call runs on the call server's own origin, so Galène needs no `allowOrigin`
 
 The join page takes any code, so `<sfu base>/join/#<host>/<name>` works for the owner's permanent links too. It works for an invite, but the invite gives up its seat when the page loads, before the guest presses Join, since the ship's page fetches the ticket then. The join page also goes to whatever host a link names, without a click, so on a shared call server anyone can make a link there that leads to their own site's `/apps/trunk/guest/` path.
 
-**The ship's public address** is the owner's to set, since trunk cannot learn it: `{"set-origin": "https://urbit.example"}`, or the field under "Apps that host calls" on the trunk page. Switching an app on from the ship's public https address fills it in. It is `http://` or `https://`, a host of lowercase letters, digits, dots and hyphens, and an optional `:port`, with nothing after. Its scheme must match the call server's, or apps cannot make links.
+Set **Public address** under **Guest links** or send `{"set-origin": "https://urbit.example"}`. When you allow an app to host calls, Trunk can fill in an empty address from the page's HTTPS origin. Use `http://` or `https://`, a host of lowercase letters, digits, dots and hyphens, and an optional `:port`, with nothing after. Its scheme must match the call server's for apps to make links.
 
 #### Ships on an app's call
 
@@ -210,7 +210,7 @@ A room can hold both. Members of a party line still join with `%join-room` and t
 
 The MUD on Urbit, `%mud-world`, is a plain gall agent. It seats players as guests, by browser cookie, and as citizens, by ship, all through the world ship's own pages. Its party voice was first built as a peer-to-peer WebRTC mesh. With guest seats it becomes:
 
-1. The world's owner switches `mud-world` on under "Apps that host calls" on the trunk page.
+1. The world's owner opens **Apps** on the Trunk page and switches `mud-world` on under **Host calls**.
 2. A party forms. `%mud-world` watches `/app/mud-world` and sends `app-room-open` for `party-<group id>`.
 3. A player presses Join party voice. `%mud-world` checks they are in that party and sends `app-guest-ticket` with the player's session as the app's id.
 4. `%mud-world` relays the `guest-ticket` to that player's browser. The browser joins Galène with `protocol.js`, sending the character's name in its per-user data.

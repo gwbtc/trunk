@@ -146,9 +146,24 @@ For an iPhone whose `caps` include `badge`, every message and notice alert also 
 
 The ship sends a message, read, notice or badge again when the answer is a 5xx, a 429 or nothing at all. It tries again after 30 seconds and then after 5 minutes, and then it gives up and logs it. A ring, a cancel and a test are never sent twice, since they are stale in seconds. An answer of 404 or 410 means the device is gone, so the ship drops it. From a gateway, 401 means the same. A device registered again since that push left is kept, and a retry goes only to the target it was meant for. Any other answer is only logged.
 
-### The trunk page (wire 12)
+### The trunk page
 
-Trunk serves its owner a page at `/apps/trunk`, with a Landscape tile. It holds the ship-wide push switches and a switch for each app that has sent a notice (wire 14). It holds guest links, with a way to start a new line bound to a Tlon group, and a switch for each app that asked to host calls (wire 16 and 17). Since wire 19 it holds the ship's public address too. It also holds the registered devices with a test button for each, the state of the `%activity` watches, and a log of recent push decisions and failures. A signed-out visitor is sent to the login page. Only the tile's icon at `/apps/trunk/icon.svg`, Galène's client library at `/apps/trunk/protocol.js` and the guest routes under `/apps/trunk/guest/` are public. Trunk serves them before it checks who is signed in.
+Open the Trunk tile or `/apps/trunk` on your ship. The settings page requires wire 19 or later and ships as one HTML file. It needs no build step. Signed-out visitors go to the login page. The tile icon, Galène's client library and the guest routes remain public.
+
+| Section | Reads from `/~/scry/trunk/` | What you can do |
+| --- | --- | --- |
+| Call server | `sfu.json`, `ice.json` | See the current endpoint, group and key status. Switch or clear the default server. Edit STUN and TURN separately. |
+| Call access | `policy.json` | Choose who may ring and manage allowed and blocked ships. |
+| Party lines | `rooms.json`, `lines.json`, `guests.json` | Manage hosted lines, members and listening permissions. See lines hosted elsewhere. |
+| Guest links | `guests.json`, `rooms.json`, `sfu.json` | Make, share and revoke invites and permanent links. Set the public ship address for app links. |
+| Notifications | `debug.json` | Choose which messages, calls, reads and notices reach your devices. |
+| Apps | `debug.json`, `guests.json` | Allow hosting, control alerts and set limits for each sender. On wire 20 or later, grant, revoke or remove call event permissions. |
+| Devices | `debug.json` | Check registrations, request a test push or remove a device. A push client registers its own device. |
+| Diagnostics | `debug.json` | Inspect watches, recent events and the desk hash. Copy the debug report. |
+
+Changing the call server requires a new signing key. Trunk never reveals the saved one. Keep the old provider's details if you plan to switch back. The page checks the saved address, group and presence of a key. Only a call can establish that the key works. Direct call settings stay unchanged unless you edit them. The two writes are separate. If the second fails, check the saved server before retrying the direct call settings.
+
+The page draws sigils locally and keeps ship names visible. With Tlon installed it also shows nicknames from `%contacts`. It never loads an image URL supplied by a contact. A group can supply a new line's roster. Manage that roster in Tlon. The page preserves any custom call server and role restrictions on existing lines.
 
 The switches are one more `trunk-action`. Channel posts are `all` (every one `%activity` marks notified), `mentions` or `none`. A thread reply needs its chat's switch and `replies` both. `notices` covers alerts from other agents. An upgrade starts with everything on, which is how wire 11 behaved.
 
@@ -189,7 +204,7 @@ A guest's Galène username is `guest-` and 24 hex digits, never an `@p`, and a r
 
 ### Call events for other apps (wire 20)
 
-Another agent on the ship can hear who is ringing, when a call is settled, and which party lines are open and who is on them. It watches `/events/<agent>` on `%trunk`, and the owner switches it on, or removes it, at `/apps/trunk`, under "Apps that hear calls". It never gets an offer, a ticket or a link. [`docs/call-events.md`](docs/call-events.md) has the facts and the rules for app authors.
+Another agent on the ship can hear who is ringing, when a call is settled, and which party lines are open and who is on them. It watches `/events/<agent>` on `%trunk`. At `/apps/trunk`, open **Apps → Apps that hear calls**. Switch an app on or off there, or remove its entry. An installed app may ask again and reappear switched off. The feed never includes an offer, a ticket or a link. [`docs/call-events.md`](docs/call-events.md) has the facts and the rules for app authors.
 
 ### Three things that will bite you
 

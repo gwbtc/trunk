@@ -1,5 +1,18 @@
 # Browser checks
 
+## Owner page without a ship
+
+Run these commands in `test/browser`. Set `BROWSER` to your local Chromium or Chrome executable.
+
+```sh
+npm install
+BROWSER=/usr/bin/chromium node owner.mjs
+```
+
+This check intercepts requests and supplies wire 19 and 20 responses. It covers all eight sections, recovery after a failed poll, rejected and partial saves, group membership, guest links, call event permissions, the debug report and sign-out. It checks that contact pictures never trigger an image request. It also checks touch targets and forms in portrait and landscape. It contacts no ship or call server.
+
+## End-to-end checks
+
 End-to-end checks of trunk's three pages, run in headless Chromium against a fake ship and a local Galène. The Hoon checks in `gen/` cannot see the pages, so run these after any change to `app/trunk/guest.html`, `guest.js`, `guest.css`, `app/trunk/page.html`, `sidecar/listen/`, or the guest routes and their JSON.
 
 `check.mjs` signs in as the ship's owner and opens a party line called `browser-check` with a permanent link of the same name. It runs the checks, then revokes the link and closes the line. Each check prints `ok` or `BAD`, and the run ends with `PASS` or `FAIL`.
@@ -61,4 +74,4 @@ LISTEN='http://127.0.0.1:8445/listen/#token=<the token>' SHIP=... CODE=... BROWS
 
 Use a key made for the test, never the key of a call server other ships use, since the dojo keeps it in its history.
 
-The microphone is a test tone the script writes to the system's temp folder: 440 Hz, on for 0.7 s of every second. Chrome's own fake microphone beeps too briefly for the speaking checks to catch.
+On macOS the checks use Chromium's built-in fake microphone because file capture can produce silence. Elsewhere the script writes a 440 Hz test tone to the system's temp folder. It plays for 0.7 s of every second so the speaking indicators have time to light.

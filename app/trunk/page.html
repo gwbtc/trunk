@@ -2,206 +2,2251 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'">
+<meta name="referrer" content="no-referrer">
 <title>Trunk</title>
 <link rel="icon" href="/apps/trunk/icon.svg">
+<!-- Sigil artwork from @urbit/sigil-js 2.2.0
+     Copyright (c) 2019 Tlon
+
+     Permission is hereby granted, free of charge, to any person obtaining a copy
+     of this software and associated documentation files (the "Software"), to deal
+     in the Software without restriction, including without limitation the rights
+     to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+     copies of the Software, and to permit persons to whom the Software is
+     furnished to do so, subject to the following conditions:
+
+     The above copyright notice and this permission notice shall be included in
+     all copies or substantial portions of the Software.
+
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+     THE SOFTWARE. -->
 <style>
-  :root {
-    --bg: #101541;
-    --bg-deep: #080b25;
-    --panel: #171c52;
-    --line: #2a3070;
-    --text: #eef0ff;
-    --muted: #a9aed8;
-    --amber: #f9a804;
-    --good: #6fd08c;
-    --bad: #ff7a6b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: radial-gradient(circle at 50% 0, var(--panel), var(--bg) 60%, var(--bg-deep)) fixed;
-    color: var(--text);
-    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
-  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
-  header img { width: 48px; height: 48px; border-radius: 12px; }
-  h1 { font-size: 24px; margin: 0; }
-  .sub { color: var(--muted); font-size: 13px; }
-  section {
-    background: rgba(23, 28, 82, 0.7);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px;
-    margin-top: 16px;
-  }
-  h2 { font-size: 17px; margin: 0 0 6px; color: var(--amber); }
-  p { margin: 6px 0 12px; color: var(--muted); font-size: 14px; }
-  .row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 10px 0; border-top: 1px solid var(--line);
-  }
-  .row:first-of-type { border-top: 0; }
-  .row label { flex: 1; }
-  .hint { display: block; color: var(--muted); font-size: 13px; }
-  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--amber); }
-  select, button, input.field {
-    font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px;
-  }
-  input.field { width: 13rem; max-width: 45%; }
-  @media (max-width: 520px) {
-    .row:has(> input.field) { flex-wrap: wrap; }
-    .row > input.field { width: 100%; max-width: none; }
-  }
-  .device.fresh { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
-  button { cursor: pointer; }
-  button.primary { background: var(--amber); color: #101541; border-color: var(--amber); font-weight: 600; }
-  button:disabled { opacity: 0.5; cursor: default; }
-  .device { padding: 12px 0; border-top: 1px solid var(--line); }
-  .device:first-of-type { border-top: 0; }
-  .device .name { font-weight: 600; word-break: break-all; }
-  .device .meta { color: var(--muted); font-size: 13px; word-break: break-all; }
-  .device .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .dropped { color: var(--muted); font-size: 13px; padding-top: 6px; }
-  .ok { color: var(--good); }
-  .err { color: var(--bad); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; word-break: break-all; }
-  ol.log { list-style: none; padding: 0; margin: 0; font-size: 14px; }
-  ol.log li { padding: 6px 0; border-top: 1px solid var(--line); display: flex; gap: 12px; }
-  ol.log li:first-child { border-top: 0; }
-  ol.log time { color: var(--muted); white-space: nowrap; min-width: 84px; }
-  #banner { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: #3a1620; border: 1px solid var(--bad); }
-  #banner a { color: var(--amber); }
-  .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
-  [hidden] { display: none !important; }
+:root {
+  color-scheme: light;
+  --ink: #1c2529; --soft: #5f6d74; --panel: #fff; --rail: #f6f8f9;
+  --line: rgb(28 37 41 / .14); --hover: rgb(28 37 41 / .065);
+  --selected: rgb(28 37 41 / .09); --go: #1b8a4a; --alert: #c03b19;
+  --shadow: 0 1px 2px #14232d1f, 0 12px 32px #14232d2e;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --round: 7px; --inner: 5px;
+  font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ink: #e9eff1; --soft: #a2b1b8; --panel: #151c20; --rail: #11171b;
+  --line: rgb(233 239 241 / .15); --hover: rgb(233 239 241 / .085);
+  --selected: rgb(233 239 241 / .12); --go: #58d68d; --alert: #ff8159;
+  --shadow: 0 1px 2px #0006, 0 16px 40px #0007;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  height: 100vh; height: 100dvh; background: var(--panel); color: var(--ink); overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { padding: 0; cursor: pointer; border: none; background: none; border-radius: var(--inner); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+main:focus { outline: none; }
+b, strong { font-weight: 600; }
+h1 { font-size: 19px; font-weight: 650; letter-spacing: -.025em; line-height: 1.25; }
+h2 { font-size: 14px; font-weight: 650; }
+p, small { color: var(--soft); }
+p { max-width: 59ch; }
+small { display: block; font-size: 13px; line-height: 1.48; }
+code, .mono { font: 13px/1.45 var(--mono); }
+svg { display: block; flex: none; }
+.glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#utility { position: relative; height: 100%; display: grid; grid-template-rows: 46px auto minmax(0,1fr); }
+.bar, .row, .head, .between, .badge, .actions, .entity, .item, .entry, .key, footer, #ship, .tools {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.bar { border-bottom: 1px solid var(--line); user-select: none; padding: 0 9px 0 15px; gap: 5px; font-size: 13px; }
+.bar img { border-radius: 5px; margin-right: 3px; }
+.spacer { flex: 1; }
+.tool { display: inline-grid; place-items: center; width: 29px; height: 28px; flex: none; color: var(--soft); }
+.tool .glyph { width: 16px; height: 16px; }
+.tool:hover, .tool:focus-visible, nav button:hover { background: var(--hover); color: var(--ink); }
+#menu, #scrim { display: none; }
+.work { position: relative; display: grid; grid-template-columns: clamp(198px, 22vw, 238px) minmax(0,1fr); min-height: 0; }
+aside { background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow: auto; }
+#ship { padding: 14px 16px; font-size: 13px; min-height: 70px; }
+.identity { display: flex; align-items: center; flex: 1; gap: 11px; min-width: 0; }
+.face { flex: none; width: 44px; aspect-ratio: 1; border-radius: var(--inner); overflow: hidden; background: var(--hover); }
+.face svg { display: block; width: 100%; height: 100%; }
+.names { display: grid; min-width: 0; gap: 1px; }
+.nickname { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.patp { font: 13px/1.45 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.nickname:not([hidden]) + .patp { color: var(--soft); font-size: 12.5px; }
+#ship .identity { gap: 9px; }
+#ship .face { width: 42px; }
+#ship .patp { font-size: 12px; }
+.other-line { display: grid; grid-template-columns: 1fr auto minmax(0, 40%); }
+.other-line .host { color: var(--soft); font-size: 13px; }
+#match, #members { display: grid; gap: 12px; }
+#members { grid-template-columns: repeat(auto-fit,minmax(min(172px,100%),1fr)); }
+dialog .face, .other-line .face { width: 38px; }
+dialog .identity { gap: 8px; }
+dialog .patp { font-size: 12px; }
+nav { padding: 0 10px; }
+nav button { display: flex; align-items: center; gap: 11px; padding: 9px 10px; width: 100%; text-align: left; color: var(--soft); margin-bottom: 2px; }
+nav button[aria-current] { background: var(--selected); color: var(--ink); font-weight: 600; }
+nav hr { border: none; border-top: 1px solid var(--line); margin: 13px 10px; }
+footer { margin-top: auto; padding: 20px 13px 13px 19px; justify-content: space-between; font-size: 12px; color: var(--soft); }
+main { min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.page { width: min(100%, 844px); padding: 28px 32px 36px; margin: auto; overflow-wrap: anywhere; }
+.head, .between { justify-content: space-between; gap: 15px; }
+.head + p, .between + p, h1 + p, h2 + p { margin-top: 7px; }
+section + section { margin-top: 30px; }
+section > p { font-size: 13px; line-height: 1.55; }
+.row { flex-wrap: wrap; }
+.actions { justify-content: flex-end; flex-wrap: wrap; }
+.push { padding: 0 12px; min-height: 33px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; display: inline-flex; gap: 7px; align-items: center; justify-content: center; }
+.push:hover:not(:disabled) { background: var(--hover); }
+.push.strong { color: var(--panel); background: var(--ink); border-color: transparent; font-weight: 600; }
+.push.strong:hover:not(:disabled) { background: var(--ink); opacity: .88; }
+.push.danger { color: var(--alert); }
+.push.danger.strong { color: var(--panel); background: var(--alert); }
+.push .glyph { width: 15px; height: 15px; }
+.head .push, .between .push { flex: none; }
+.quiet { color: var(--soft); }
+.warning { color: var(--alert); }
+.badge { display: inline-flex; gap: 7px; font-size: 13px; font-weight: 500; }
+.badge::before { content: ''; background: var(--go); border-radius: 2px; width: 8px; height: 8px; }
+.info { display: grid; grid-template-columns: minmax(104px, 25%) minmax(0,1fr); margin: 15px 0; align-items: center; }
+.info dt { color: var(--soft); }
+.info dd { margin: 0; min-width: 0; }
+.info dt, .info dd { min-height: 39px; display: flex; align-items: center; gap: 6px; }
+.info .glyph { width: 15px; height: 15px; }
+.list { margin-top: 12px; border-block: 1px solid var(--line); }
+.entry, .item { width: 100%; padding: 13px 0; gap: 12px; text-align: left; }
+.item + .item, .entry + .entry, .list > * + * { border-top: 1px solid var(--line); }
+.item > div:first-of-type, .grow { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.item small { margin-top: 2px; }
+.item .glyph { color: var(--soft); }
+.item > .glyph { width: 21px; height: 21px; }
+.entry { border-radius: 0; }
+.entry:hover { background: var(--hover); }
+.entity { gap: 12px; min-width: 0; }
+.entry b, .item b { font-weight: 550; }
+.endpoint { overflow-wrap: anywhere; min-width: 0; }
+.key { min-width: 0; gap: 7px; }
+.key .glyph { color: var(--soft); }
+.ice { display: grid; grid-template-columns: 72px minmax(0,1fr) 46px; align-items: center; padding: 12px 0; gap: 8px; }
+.ice b { font-size: 12px; font-weight: 600; letter-spacing: .015em; }
+.ice small { text-align: right; font-size: 12px; }
+.ice code { overflow-wrap: anywhere; }
+.note { display: flex; align-items: flex-start; gap: 8px; color: var(--soft); font-size: 13px; margin-top: 14px; }
+.note .glyph { margin-top: 1px; width: 16px; height: 16px; }
+.link { text-decoration: underline; text-underline-offset: 2px; color: var(--ink); }
+.empty { padding: 20px 0; color: var(--soft); font-size: 13px; }
+.spaced { margin-top: 15px; }
+
+.switch { display: grid; grid-template-columns: minmax(0,1fr) 34px; align-items: center; gap: 18px; width: 100%; padding: 11px 0; text-align: left; border-radius: 0; }
+.switch b { display: block; font-weight: 500; }
+.switch small { margin-top: 3px; max-width: 54ch; }
+.switch i { position: relative; height: 20px; border-radius: 6px; background: var(--line); box-shadow: inset 0 0 0 1px var(--line); transition: background .12s; }
+.switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 4px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); transition: transform .12s; }
+.switch[aria-checked=true] i { background: var(--ink); }
+.switch[aria-checked=true] i::after { transform: translateX(14px); }
+.choice { display: inline-flex; padding: 2px; border: 1px solid var(--line); gap: 2px; border-radius: var(--inner); max-width: 100%; }
+.choice button { padding: 5px 10px; font-size: 13px; color: var(--soft); }
+.choice button:hover { color: var(--ink); }
+.choice [aria-pressed=true] { background: var(--hover); color: var(--ink); font-weight: 600; }
+form, .fields { display: grid; gap: 14px; }
+label { display: block; min-width: 0; }
+label > span { display: block; margin-bottom: 5px; font-size: 13px; color: var(--soft); }
+label small { margin-top: 4px; }
+input:not([type=checkbox]), select, textarea { width: 100%; min-width: 0; min-height: 35px; border-radius: 5px; padding: 5px 9px; border: 1px solid var(--line); background: var(--panel); }
+textarea { resize: vertical; min-height: 70px; }
+input[type=checkbox] { accent-color: var(--ink); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+.item select { width: auto; max-width: 48%; font-size: 13px; }
+.half { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+dialog {
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(445px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto; padding: 20px 22px;
+  border: 1px solid var(--line); border-radius: var(--round); background: var(--panel); box-shadow: var(--shadow); color: var(--ink); overflow-wrap: anywhere; }
+dialog::backdrop { background: rgb(8 16 21 / .34); }
+dialog h2 { font-size: 16px; }
+dialog .actions { margin-top: 5px; }
+dialog .actions .push { min-width: 74px; }
+dialog .list { margin: 0; }
+dialog .info { margin: 0; }
+dialog .between { gap: 10px; }
+dialog .switch { padding: 2px 0; }
+dialog .choice { align-self: start; justify-self: start; }
+dialog .note { margin-top: 0; }
+dialog .close { margin-right: -6px; }
+dialog .list .item { padding-block: 11px; }
+dialog .error { color: var(--alert); font-size: 13px; }
+#toast { position: absolute; pointer-events: none; z-index: 8; bottom: 17px; left: 50%; transform: translateX(-50%); color: var(--panel); background: var(--ink); border-radius: 6px; font-size: 13px; padding: 9px 14px; max-width: 90%; width: max-content; box-shadow: var(--shadow); }
+#toast:empty { display: none; }
+@media (max-width: 790px) {
+  .work { grid-template-columns: 179px minmax(0,1fr); }
+  .page { padding: 22px; }
+  nav button { gap: 9px; }
+  #ship { padding: 16px 12px; }
+  #ship .identity { gap: 7px; }
+  #ship .face { width: 38px; }
+}
+@media (max-width: 670px) {
+  #menu { display: grid; }
+  .bar { padding: 0 8px; gap: 7px; }
+  .work { display: block; }
+  main { height: 100%; }
+  aside { position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(236px,85vw); display: none; }
+  .open aside { display: flex; }
+  .open #scrim { position: absolute; inset: 0; z-index: 2; width: 100%; display: block; background: #0a141932; border-radius: 0; }
+  nav button { padding: 12px; }
+  #ship { padding-left: 20px; }
+}
+@media (max-width: 460px) {
+  .page { padding: 20px 16px 30px; }
+  .head { gap: 6px; flex-wrap: wrap; }
+  .page h1 { font-size: 18px; }
+  .item { flex-wrap: wrap; gap: 8px; }
+  .other-line { grid-template-columns: auto 1fr; }
+  .other-line > b { grid-column: 1/-1; }
+  .info { grid-template-columns: 90px minmax(0,1fr); font-size: 13px; }
+  .info code, .ice code { font-size: 12px; }
+  .ice { grid-template-columns: 43px minmax(0,1fr) 35px; gap: 7px; }
+  .ice small, .ice b { font-size: 11px; }
+  .choice button { padding: 7px 9px; }
+  dialog { padding: 16px; }
+  .half { gap: 9px; }
+}
+@media (max-width: 366px) {
+  .info { grid-template-columns: 1fr; gap: 0; }
+  .info dt { min-height: 24px; margin-top: 5px; }
+  .info dd { min-height: 25px; }
+  .ice { grid-template-columns: minmax(0,1fr) auto; gap: 3px; }
+  .ice code { grid-column: 1/-1; grid-row: 2; }
+  .head { row-gap: 10px; }
+  .half { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.work { grid-row: 3; }
+#utility { grid-template-columns: minmax(0,1fr); }
+#banner { padding: 10px 16px; color: var(--alert); font-size: 13px; border-bottom: 1px solid var(--line); }
+#banner a, #banner button { margin-left: 12px; text-decoration: underline; color: var(--ink); }
+nav button { min-height: 40px; }
+#ship { flex: none; }
+.badge.off { color: var(--soft); }
+.badge.off::before { background: var(--soft); }
+.entry .grow { display: block; }
+.entry .grow small { margin-top: 3px; }
+.item .switch { padding: 1px 0; }
+.item .tools, .item > .push { flex: none; }
+.device .meta { display: block; margin-top: 4px; overflow-wrap: anywhere; font: 12px/1.5 var(--mono); }
+.device.fresh { background: var(--hover); padding-inline: 10px; }
+.device .actions { margin-top: 11px; justify-content: flex-start; }
+.device .actions .push { min-width: 0; }
+#members { max-height: 24vh; overflow: auto; }
+.log-time { font-size: 12px; min-width: 7em; color: var(--soft); }
+dialog form, dialog .fields { grid-template-columns: minmax(0,1fr); }
+dialog .error { overflow-wrap: anywhere; }
+.actions button:disabled { cursor: wait; }
+#toast { text-align: center; }
+@media (max-width: 670px), (pointer: coarse) {
+  .tool { width: 44px; height: 44px; }
+  nav button, .push, .switch, .choice button, #banner button { min-height: 44px; }
+  input:not([type=checkbox]), select, .item select { font-size: 16px; min-height: 44px; }
+  textarea { font-size: 16px; }
+}
+@media (max-width: 460px) {
+  .item.app-limit .grow, .item.device-info .grow { flex-basis: 100%; }
+  .app-limit .push, .device-info .tools { margin-left: auto; }
+  .head .badge { font-size: 12px; }
+  .log-time { flex-basis: 100%; }
+}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="/apps/trunk/icon.svg" alt="">
-    <div>
-      <h1>Trunk</h1>
-      <div class="sub" id="version">Calls, party lines and notifications for your ship</div>
-    </div>
+<div id="utility">
+  <header class="bar">
+    <button id="menu" class="tool" aria-label="Show sections" aria-expanded="false" aria-controls="rail"></button>
+    <img src="/apps/trunk/icon.svg" alt="" width="22" height="22">
+    <strong>Trunk</strong>
+    <div class="spacer"></div>
+    <button id="refresh" class="tool" title="Refresh settings" aria-label="Refresh settings"></button>
+    <button id="theme" class="tool"></button>
   </header>
-
   <div id="banner" role="alert" hidden></div>
-
-  <section>
-    <h2>Notifications</h2>
-    <p>Your ship sends these to the phones and computers below. Tlon decides which messages are worth a notification. These switches narrow that, and Talon's setting for each chat or group applies on top. A channel with no setting in Talon, for itself or its group, notifies you only of mentions and of replies in your threads.</p>
-    <div class="row"><label for="k-dm">Direct messages</label><input type="checkbox" id="k-dm"></div>
-    <div class="row"><label for="k-club">Group DMs</label><input type="checkbox" id="k-club"></div>
-    <div class="row">
-      <label for="k-channel">Channel posts<span class="hint">A channel post notifies you when it mentions you, or when you set its channel or group to All messages in Talon.</span></label>
-      <select id="k-channel">
-        <option value="all">All that notify</option>
-        <option value="mentions">Only mentions</option>
-        <option value="none">None</option>
-      </select>
-    </div>
-    <div class="row"><label for="k-replies">Thread replies</label><input type="checkbox" id="k-replies"></div>
-    <div class="row"><label for="k-calls">Calls</label><input type="checkbox" id="k-calls"></div>
-    <div class="row"><label for="k-reads">Clear a notification when you read the chat elsewhere</label><input type="checkbox" id="k-reads"></div>
-    <div class="row"><label for="k-notices">Alerts from other apps on this ship<span class="hint">Reminders and alerts that apps such as a calendar send through trunk.</span></label><input type="checkbox" id="k-notices"></div>
-  </section>
-
-  <section>
-    <h2>Apps that send alerts</h2>
-    <p>Each app on this ship that has sent an alert, with its own switch. A new app is let through until you switch it off. Each app gets at most one alert every 5 seconds, and alerts that come faster are combined into one. An app may have 30 in an hour unless you change its limit here. Trunk tells your phone which app each alert came from.</p>
-    <div id="senders"></div>
-  </section>
-
-  <section>
-    <h2>Guests</h2>
-    <p>People with no ship can join a party line you host through a link, with audio, video and screen sharing. Pick a line, or start a new one here. A link seats a set number of people until it expires, and you can revoke it at any time. Someone already on the call stays until they leave. For a recurring meeting, give the link a name: it becomes permanent, with no seat limit, until you revoke it. Closing a line ends its links.</p>
-    <p class="hint" id="g-origin" hidden></p>
-    <div id="invites"></div>
-    <div class="row"><label for="g-room">Party line</label><select id="g-room"></select></div>
-    <div class="row" id="g-new-title" hidden>
-      <label for="g-title">Title<span class="hint">What everyone sees, such as Groundwire standup.</span></label>
-      <input id="g-title" class="field" maxlength="80">
-    </div>
-    <div class="row" id="g-new-group" hidden>
-      <label for="g-group">Members from Talon<span class="hint">People in this Tlon group join from Talon as themselves. Everyone else uses the link.</span></label>
-      <select id="g-group"><option value="">Nobody</option></select>
-    </div>
-    <div class="row"><label for="g-speak">Guests may speak<span class="hint">Off, they can only watch and listen.</span></label><input type="checkbox" id="g-speak" checked></div>
-    <div class="row">
-      <label for="g-code">Permanent link name<span class="hint">Leave empty for an invite that expires. A name such as groundwire-standup makes a permanent link: lower case letters, digits and hyphens, starting with a letter.</span></label>
-      <input id="g-code" class="field" maxlength="55">
-    </div>
-    <div class="row" id="g-tail-row" hidden>
-      <label for="g-tail">Add a hard-to-guess ending<span class="hint">Such as groundwire-standup-k3f9x2qa. Anyone who knows or guesses a link can join, so leave this on unless the link is for anyone.</span></label>
-      <input type="checkbox" id="g-tail" checked>
-    </div>
-    <div class="row" id="g-uses-row">
-      <label for="g-uses">People</label>
-      <select id="g-uses"><option>1</option><option>5</option><option selected>10</option><option>50</option></select>
-    </div>
-    <div class="row" id="g-ttl-row">
-      <label for="g-ttl">Lasts</label>
-      <select id="g-ttl"><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">1 week</option><option value="2592000">30 days</option></select>
-    </div>
-    <button class="primary" id="g-make" disabled>Make an invite link</button>
-  </section>
-
-  <section>
-    <h2>Apps that host calls</h2>
-    <p>An app on this ship can host calls for its own users, such as a game's party voice. It needs your permission first. Each app that has asked shows here, switched off until you turn it on.</p>
-    <div id="hosts"></div>
-    <p>An app can also make a link anyone can open, such as a calendar's meeting link. That link opens on your call server's join page, which sends the guest here for their ticket, so it needs this ship's public address. Switching an app on from this ship's public https address fills it in.</p>
-    <div class="row">
-      <label for="g-public">This ship's public address<span class="hint">Such as https://urbit.example, with nothing after the host. Apps cannot make links until it is set.</span></label>
-      <input id="g-public" class="field" maxlength="256" placeholder="https://urbit.example">
-    </div>
-    <p class="hint" id="g-public-http" hidden>This address is http. Guests need https, so use http only for testing.</p>
-  </section>
-
-  <section>
-    <h2>Apps that hear calls</h2>
-    <p>An app on this ship can be told who is calling you, when a call is answered or ends, which party lines open and close, and who is on them. It cannot answer or join a call. Each app that has asked shows here, switched off until you turn it on. Remove one you no longer have. If it is still here, it can ask again.</p>
-    <div id="listeners"></div>
-  </section>
-
-  <section>
-    <h2>Devices</h2>
-    <div id="devices"></div>
-  </section>
-
-  <section>
-    <h2>Status</h2>
-    <dl id="status"></dl>
-  </section>
-
-  <section>
-    <h2>Recent activity</h2>
-    <p>The latest decisions and failures, newest first. A message that Tlon did not mark as worth a notification never shows here.</p>
-    <ol class="log" id="log"></ol>
-  </section>
-
-  <section>
-    <h2>Get help</h2>
-    <p>If notifications are not arriving, copy this report and send it to the person helping you, or give it to your agent. It has no passwords, push addresses or chat names in it. An agent signed in to your ship can also read it at <code>/~/scry/trunk/debug.json</code>.</p>
-    <button class="primary" id="copy">Copy report</button>
-    <span id="copied" class="sub"></span>
-  </section>
-</main>
-
+  <div class="work">
+    <button id="scrim" aria-label="Close navigation" tabindex="-1"></button>
+    <aside id="rail">
+      <div id="ship"></div>
+      <nav aria-label="Trunk settings"></nav>
+      <footer id="version"></footer>
+    </aside>
+    <main id="page" tabindex="-1"><div class="page">Loading your settings…</div></main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<dialog id="sheet" aria-labelledby="dialogTitle"></dialog>
+<script type="application/json" id="symbols">
+{
+  "pre": [
+    "doz",
+    "mar",
+    "bin",
+    "wan",
+    "sam",
+    "lit",
+    "sig",
+    "hid",
+    "fid",
+    "lis",
+    "sog",
+    "dir",
+    "wac",
+    "sab",
+    "wis",
+    "sib",
+    "rig",
+    "sol",
+    "dop",
+    "mod",
+    "fog",
+    "lid",
+    "hop",
+    "dar",
+    "dor",
+    "lor",
+    "hod",
+    "fol",
+    "rin",
+    "tog",
+    "sil",
+    "mir",
+    "hol",
+    "pas",
+    "lac",
+    "rov",
+    "liv",
+    "dal",
+    "sat",
+    "lib",
+    "tab",
+    "han",
+    "tic",
+    "pid",
+    "tor",
+    "bol",
+    "fos",
+    "dot",
+    "los",
+    "dil",
+    "for",
+    "pil",
+    "ram",
+    "tir",
+    "win",
+    "tad",
+    "bic",
+    "dif",
+    "roc",
+    "wid",
+    "bis",
+    "das",
+    "mid",
+    "lop",
+    "ril",
+    "nar",
+    "dap",
+    "mol",
+    "san",
+    "loc",
+    "nov",
+    "sit",
+    "nid",
+    "tip",
+    "sic",
+    "rop",
+    "wit",
+    "nat",
+    "pan",
+    "min",
+    "rit",
+    "pod",
+    "mot",
+    "tam",
+    "tol",
+    "sav",
+    "pos",
+    "nap",
+    "nop",
+    "som",
+    "fin",
+    "fon",
+    "ban",
+    "mor",
+    "wor",
+    "sip",
+    "ron",
+    "nor",
+    "bot",
+    "wic",
+    "soc",
+    "wat",
+    "dol",
+    "mag",
+    "pic",
+    "dav",
+    "bid",
+    "bal",
+    "tim",
+    "tas",
+    "mal",
+    "lig",
+    "siv",
+    "tag",
+    "pad",
+    "sal",
+    "div",
+    "dac",
+    "tan",
+    "sid",
+    "fab",
+    "tar",
+    "mon",
+    "ran",
+    "nis",
+    "wol",
+    "mis",
+    "pal",
+    "las",
+    "dis",
+    "map",
+    "rab",
+    "tob",
+    "rol",
+    "lat",
+    "lon",
+    "nod",
+    "nav",
+    "fig",
+    "nom",
+    "nib",
+    "pag",
+    "sop",
+    "ral",
+    "bil",
+    "had",
+    "doc",
+    "rid",
+    "moc",
+    "pac",
+    "rav",
+    "rip",
+    "fal",
+    "tod",
+    "til",
+    "tin",
+    "hap",
+    "mic",
+    "fan",
+    "pat",
+    "tac",
+    "lab",
+    "mog",
+    "sim",
+    "son",
+    "pin",
+    "lom",
+    "ric",
+    "tap",
+    "fir",
+    "has",
+    "bos",
+    "bat",
+    "poc",
+    "hac",
+    "tid",
+    "hav",
+    "sap",
+    "lin",
+    "dib",
+    "hos",
+    "dab",
+    "bit",
+    "bar",
+    "rac",
+    "par",
+    "lod",
+    "dos",
+    "bor",
+    "toc",
+    "hil",
+    "mac",
+    "tom",
+    "dig",
+    "fil",
+    "fas",
+    "mit",
+    "hob",
+    "har",
+    "mig",
+    "hin",
+    "rad",
+    "mas",
+    "hal",
+    "rag",
+    "lag",
+    "fad",
+    "top",
+    "mop",
+    "hab",
+    "nil",
+    "nos",
+    "mil",
+    "fop",
+    "fam",
+    "dat",
+    "nol",
+    "din",
+    "hat",
+    "nac",
+    "ris",
+    "fot",
+    "rib",
+    "hoc",
+    "nim",
+    "lar",
+    "fit",
+    "wal",
+    "rap",
+    "sar",
+    "nal",
+    "mos",
+    "lan",
+    "don",
+    "dan",
+    "lad",
+    "dov",
+    "riv",
+    "bac",
+    "pol",
+    "lap",
+    "tal",
+    "pit",
+    "nam",
+    "bon",
+    "ros",
+    "ton",
+    "fod",
+    "pon",
+    "sov",
+    "noc",
+    "sor",
+    "lav",
+    "mat",
+    "mip",
+    "fip"
+  ],
+  "suf": [
+    "zod",
+    "nec",
+    "bud",
+    "wes",
+    "sev",
+    "per",
+    "sut",
+    "let",
+    "ful",
+    "pen",
+    "syt",
+    "dur",
+    "wep",
+    "ser",
+    "wyl",
+    "sun",
+    "ryp",
+    "syx",
+    "dyr",
+    "nup",
+    "heb",
+    "peg",
+    "lup",
+    "dep",
+    "dys",
+    "put",
+    "lug",
+    "hec",
+    "ryt",
+    "tyv",
+    "syd",
+    "nex",
+    "lun",
+    "mep",
+    "lut",
+    "sep",
+    "pes",
+    "del",
+    "sul",
+    "ped",
+    "tem",
+    "led",
+    "tul",
+    "met",
+    "wen",
+    "byn",
+    "hex",
+    "feb",
+    "pyl",
+    "dul",
+    "het",
+    "mev",
+    "rut",
+    "tyl",
+    "wyd",
+    "tep",
+    "bes",
+    "dex",
+    "sef",
+    "wyc",
+    "bur",
+    "der",
+    "nep",
+    "pur",
+    "rys",
+    "reb",
+    "den",
+    "nut",
+    "sub",
+    "pet",
+    "rul",
+    "syn",
+    "reg",
+    "tyd",
+    "sup",
+    "sem",
+    "wyn",
+    "rec",
+    "meg",
+    "net",
+    "sec",
+    "mul",
+    "nym",
+    "tev",
+    "web",
+    "sum",
+    "mut",
+    "nyx",
+    "rex",
+    "teb",
+    "fus",
+    "hep",
+    "ben",
+    "mus",
+    "wyx",
+    "sym",
+    "sel",
+    "ruc",
+    "dec",
+    "wex",
+    "syr",
+    "wet",
+    "dyl",
+    "myn",
+    "mes",
+    "det",
+    "bet",
+    "bel",
+    "tux",
+    "tug",
+    "myr",
+    "pel",
+    "syp",
+    "ter",
+    "meb",
+    "set",
+    "dut",
+    "deg",
+    "tex",
+    "sur",
+    "fel",
+    "tud",
+    "nux",
+    "rux",
+    "ren",
+    "wyt",
+    "nub",
+    "med",
+    "lyt",
+    "dus",
+    "neb",
+    "rum",
+    "tyn",
+    "seg",
+    "lyx",
+    "pun",
+    "res",
+    "red",
+    "fun",
+    "rev",
+    "ref",
+    "mec",
+    "ted",
+    "rus",
+    "bex",
+    "leb",
+    "dux",
+    "ryn",
+    "num",
+    "pyx",
+    "ryg",
+    "ryx",
+    "fep",
+    "tyr",
+    "tus",
+    "tyc",
+    "leg",
+    "nem",
+    "fer",
+    "mer",
+    "ten",
+    "lus",
+    "nus",
+    "syl",
+    "tec",
+    "mex",
+    "pub",
+    "rym",
+    "tuc",
+    "fyl",
+    "lep",
+    "deb",
+    "ber",
+    "mug",
+    "hut",
+    "tun",
+    "byl",
+    "sud",
+    "pem",
+    "dev",
+    "lur",
+    "def",
+    "bus",
+    "bep",
+    "run",
+    "mel",
+    "pex",
+    "dyt",
+    "byt",
+    "typ",
+    "lev",
+    "myl",
+    "wed",
+    "duc",
+    "fur",
+    "fex",
+    "nul",
+    "luc",
+    "len",
+    "ner",
+    "lex",
+    "rup",
+    "ned",
+    "lec",
+    "ryd",
+    "lyd",
+    "fen",
+    "wel",
+    "nyd",
+    "hus",
+    "rel",
+    "rud",
+    "nes",
+    "hes",
+    "fet",
+    "des",
+    "ret",
+    "dun",
+    "ler",
+    "nyr",
+    "seb",
+    "hul",
+    "ryl",
+    "lud",
+    "rem",
+    "lys",
+    "fyn",
+    "wer",
+    "ryc",
+    "sug",
+    "nys",
+    "nyl",
+    "lyn",
+    "dyn",
+    "dem",
+    "lux",
+    "fed",
+    "sed",
+    "bec",
+    "mun",
+    "lyr",
+    "tes",
+    "mud",
+    "nyt",
+    "byr",
+    "sen",
+    "weg",
+    "fyr",
+    "mur",
+    "tel",
+    "rep",
+    "teg",
+    "pec",
+    "nel",
+    "nev",
+    "fes"
+  ],
+  "t": [
+    " stroke='@BG' stroke-width='@SW'",
+    " fill='@FG'",
+    " fill='none'",
+    " stroke-linecap='square'",
+    "\u003cpath d='M",
+    "\u003ccircle cx='",
+    "\u003cline x1='",
+    " stroke='@BG'",
+    "\u003crect ",
+    "/>"
+  ],
+  "g": [
+    "~564' cy='64' r='64'~1~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~416 64C16 90.5097 37.4903 112 64 112'~7~2 stroke-width='@SW'~9~516' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9~5112' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~5112' cy='112' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~464 96C81.6731 96 96 81.6731 96 64C96 46.3269 81.6731 32 64 32'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~496 0C96 17.6731 81.6731 32 64 32C46.3269 32 32 17.6731 32 0'~7~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-3.8147e-06 128C-7.24633e-07 92.6538 28.6538 64 64 64C99.3462 64 128 92.6538 128 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~0~1~9~580' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='80' r='9' fill='@BG'~0~9~580' cy='48' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='48' r='9' fill='@BG'~0~9~548' cy='48' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='48' r='9' fill='@BG'~0~9~548' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='80' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~40 128C4.63574e-06 92.6488 14.3309 60.6449 37.5 37.4807'~7~2 stroke-width='@SW'~9~432 128C32 101.492 42.7436 77.4939 60.1138 60.1216'~7~2 stroke-width='@SW'~9~464 128C64 110.328 71.1626 94.3287 82.7432 82.7471'~7~2 stroke-width='@SW'~9~495.6284 128C95.6284 119.164 99.2097 111.164 105 105.374'~7~2 stroke-width='@SW'~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 -7.62939e-06L64 -2.03434e-06C99.3462 1.05573e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 16C90.5097 16 112 37.4903 112 64C112 90.5097 90.5097 112 64 112'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~42.03434e-06 128C70.6924 128 128 70.6925 128 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~496 0C96 17.6731 81.6731 32 64 32C46.3269 32 32 17.6731 32 0'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 -7.62939e-06L64 -2.03434e-06C99.3462 1.05573e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 16C90.5097 16 112 37.4903 112 64C112 90.5097 90.5097 112 64 112'~7~2 stroke-width='@SW'~9~6128' y1='64' x2='-8.87604e-09' y2='64'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~432 128C32 101.492 42.7436 77.4939 60.1138 60.1216'~7~2 stroke-width='@SW'~9~464 128C64 110.328 71.1626 94.3287 82.7432 82.7471'~7~2 stroke-width='@SW'~9~495.6284 128C95.6284 119.164 99.2097 111.164 105 105.374'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-3.8147e-06 1.11901e-05C-7.24633e-07 35.3462 28.6538 64 64 64C99.3462 64 128 35.3462 128 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 -7.62939e-06L64 -2.03434e-06C99.3462 1.05573e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 -7.62939e-06L64 -2.03434e-06C99.3462 1.05573e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4256 0L128 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~464 16C37.4903 16 16 37.4903 16 64'~7~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 -7.62939e-06L64 -2.03434e-06C99.3462 1.05573e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~680.0035' y1='79.9964' x2='112.003' y2='111.996'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 96L0 96'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~464 128L64 0'~7~2 stroke-width='@SW'~9~432 128L32 0'~7~2 stroke-width='@SW'~9~496 128L96 0'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~464 112C90.5097 112 112 90.5097 112 64'~7~2 stroke-width='@SW'~9~6-0.00285417' x2='127.983' y2='127.986'~7~3~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~464 96C46.3269 96 32 81.6731 32 64C32 46.3269 46.3269 32 64 32'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9~6-0.00285417' x2='127.983' y2='127.986'~7~3~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='32' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~432 128L32 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 0C128 35.3511 113.669 67.3551 90.5 90.5193'~7~2 stroke-width='@SW'~9~496 0C96 26.5077 85.2564 50.5061 67.8862 67.8783'~7~2 stroke-width='@SW'~9~464 0C64 17.6721 56.8374 33.6713 45.2568 45.2529'~7~2 stroke-width='@SW'~9~432.3716 0C32.3716 8.83603 28.7903 16.8356 23 22.6264'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~8width='128' height='128'~1~0~9~47.37542e-06 -3.56072e-06C1.19529e-06 70.6924 57.3075 128 128 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-5.59506e-06 128C35.3462 128 64 99.3462 64 64C64 28.6538 35.3462 1.54503e-06 0 0'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~464 16C90.5097 16 112 37.4903 112 64'~7~2 stroke-width='@SW'~9~464 64L64 128'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~496 128L96 0'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~47.37542e-06 -3.56072e-06C1.19529e-06 70.6924 57.3075 128 128 128'~7~2 stroke-width='@SW'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~432 64C32 46.3269 46.3269 32 64 32'~7~2 stroke-width='@SW'~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~41.14479e-06 96C53.0193 96 96 53.0193 96 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~464 128C64 92.6538 35.3462 64 0 64'~7~2 stroke-width='@SW'~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~664' y1='2.18557e-08' x2='64' y2='128'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9~516' cy='112' r='11.5' fill='@BG'~0~9~516' cy='112' r='9'~1 stroke='@FG' stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~47.37542e-06 -3.56072e-06C1.19529e-06 70.6924 57.3075 128 128 128'~7~2 stroke-width='@SW'~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9~496 128L96 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 128C57.3076 128 3.09007e-06 70.6925 0 0'~7~2 stroke-width='@SW'~9~4128 96C74.9807 96 32 53.0193 32 0'~7~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~4128 32C110.327 32 96 17.6731 96 0'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~43.73284e-05 64C17.6633 64 33.6554 56.8445 45.2356 45.2741'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~41.52575e-06 96C53.0193 96 96 53.0193 96 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 -9.40976e-06C57.3075 -6.31969e-06 -3.09007e-06 57.3075 0 128'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~41.52575e-06 96C53.0193 96 96 53.0193 96 0'~7~2 stroke-width='@SW'~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~680.0035' y1='79.9964' x2='112.003' y2='111.996'~7~2 stroke-width='@SW'~9\u003cline y1='-0.5' x2='45.2548' y2='-0.5' transform='matrix(0.707107 -0.707107 -0.707107 -0.707107 79.6499 47.6499)'~7~2 stroke-width='@SW'~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~680.0035' y1='79.9964' x2='112.003' y2='111.996'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~680.0035' y1='79.9964' x2='112.003' y2='111.996'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~40 0C35.3511 0 67.3551 14.3309 90.5193 37.5'~7~2 stroke-width='@SW'~9~40 32C26.5077 32 50.5061 42.7436 67.8783 60.1138'~7~2 stroke-width='@SW'~9~40 64C17.6721 64 33.6713 71.1626 45.2529 82.7432'~7~2 stroke-width='@SW'~9~40 95.6284C8.83603 95.6284 16.8356 99.2097 22.6264 105'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 96C110.327 96 96 81.6731 96 64C96 46.3269 110.327 32 128 32'~7~2 stroke-width='@SW'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9\u003cline y1='-0.5' x2='45.2548' y2='-0.5' transform='matrix(0.707107 -0.707107 -0.707107 -0.707107 79.65 47.6499)'~7~2 stroke-width='@SW'~9~615.9964' y1='111.997' x2='47.9964' y2='79.9965'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 112C90.5097 112 112 90.5097 112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~41.52575e-06 96C53.0193 96 96 53.0193 96 0'~7~2 stroke-width='@SW'~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~45.08584e-07 32C17.6731 32 32 17.6731 32 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~8width='128' height='128'~1~0~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~464 64L64 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~680.0035' y1='79.9964' x2='112.003' y2='111.996'~7~2 stroke-width='@SW'~9~4112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~496 0L96 128'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 128C128 57.3075 70.6925 0 0 0'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~8width='128' height='128'~1~0~9~41.52575e-06 96C53.0193 96 96 53.0193 96 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~432 128C32 110.327 17.6731 96 0 96'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~6-0.00285417' x2='127.983' y2='127.986'~7~3~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~564' cy='64' r='8'~7~2 stroke-width='@SW'~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~60.5' y1='-0.5' x2='181.5' y2='-0.5' transform='matrix(-0.707107 0.707107 0.707107 0.707107 128.71 0)'~7~3~2 stroke-width='@SW'~9~496 128C96 74.9807 53.0193 32 0 32'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~696.5' y1='3.07317e-08' x2='96.5' y2='128'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~564' cy='64' r='8'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9~5112' cy='16' r='11.5' fill='@BG'~0~9~5112' cy='16' r='9'~1 stroke='@FG' stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~464 64H0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~42.03434e-06 128C70.6924 128 128 70.6925 128 0'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 1.52638e-06C57.3076 -7.74381e-06 9.2702e-06 57.3075 0 128'~7~2 stroke-width='@SW'~9~4128 32C74.9807 32 32 74.9807 32 128'~7~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9~4128 96C110.327 96 96 110.327 96 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~615.9964' y1='111.996' x2='47.9964' y2='79.9964'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~615.9964' y1='111.996' x2='47.9964' y2='79.9964'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~616.0036' y1='15.9965' x2='48.0036' y2='47.9965'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~564' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='96' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~4112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9~696.5' y1='3.07317e-08' x2='96.5' y2='128'~7~2 stroke-width='@SW'~9~41.01717e-06 64C35.3462 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~432 -3.05151e-06C32 53.0193 74.9807 96 128 96'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~464 64L128 64'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~8width='128' height='128'~1~0~9~464 128C64 92.6538 35.3462 64 0 64'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~615.9965' y1='111.997' x2='47.9965' y2='79.9965'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~43.73284e-05 64.0001C17.6633 64.0001 33.6554 56.8446 45.2356 45.2742'~7~2 stroke-width='@SW'~9~40.000105172 128C35.3582 128 67.3679 113.664 90.5332 90.4863'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9\u003cline y1='-0.5' x2='45.2548' y2='-0.5' transform='matrix(0.707107 -0.707107 -0.707107 -0.707107 79.65 47.6499)'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 96L0 96'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~432 64C32 81.6731 46.3269 96 64 96'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~516' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~596' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='64' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~432 -3.05151e-06C32 53.0193 74.9807 96 128 96'~7~2 stroke-width='@SW'~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 32C74.9807 32 32 74.9807 32 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~45.08584e-07 32C17.6731 32 32 17.6731 32 0'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 -2.28831e-06C57.3076 -3.13131e-06 8.42999e-07 57.3075 0 128'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~432 128C32 110.327 46.3269 96 64 96C81.6731 96 96 110.327 96 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~4112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9~496 64C96 46.3269 81.6731 32 64 32'~7~2 stroke-width='@SW'~9~480 64C80 55.1634 72.8366 48 64 48'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='96' r='9' fill='@BG'~0~9",
+    "~4128 64V128H0L2.79753e-06 64C4.34256e-06 28.6538 28.6538 -1.54503e-06 64 0C99.3462 1.54503e-06 128 28.6538 128 64Z'~1~0~9~615.9964' y1='111.997' x2='47.9964' y2='79.9965'~7~2 stroke-width='@SW'~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~516' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='112' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~615.9965' y1='111.997' x2='53.9965' y2='73.9965'~7~2 stroke-width='@SW'~9~516' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='112' r='9' fill='@BG'~0~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~516' cy='112' r='11.5' fill='@BG'~0~9~516' cy='112' r='9'~1 stroke='@FG' stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~464 128C64 92.6538 35.3462 64 0 64'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~616.0036' y1='15.9965' x2='48.0036' y2='47.9965'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~8width='128' height='128'~1~0~9~4-1.64036e-05 32C53.0193 32 96 74.9807 96 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-2.79795e-06 -3.55988e-06C70.6924 -4.40288e-06 128 57.3075 128 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 128C57.3075 128 -3.09007e-06 70.6925 0 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-2.79795e-06 -3.55988e-06C70.6924 -4.40288e-06 128 57.3075 128 128'~7~2 stroke-width='@SW'~9~616.0035' y1='15.9965' x2='48.0035' y2='47.9965'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~60.5' y1='-0.5' x2='181.5' y2='-0.5' transform='matrix(-0.707107 0.707107 0.707107 0.707107 128.71 0)'~7~3~2 stroke-width='@SW'~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~40 0L128 128'~7~3~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~40 64C35.3462 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~8width='128' height='128'~1~0~9~47.63192e-07 32C17.6731 32 32 46.3269 32 64C32 81.6731 17.6731 96 0 96'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~548' cy='48' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='48' r='9' fill='@BG'~0~9~580' cy='48' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='48' r='9' fill='@BG'~0~9~580' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='80' r='9' fill='@BG'~0~9~548' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='80' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~40.000105172 128C35.3582 128 67.3679 113.664 90.5332 90.4863'~7~2 stroke-width='@SW'~9~531' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~531' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~532' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='96' r='9' fill='@BG'~0~9~596' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~680.0035' y1='79.9965' x2='112.003' y2='111.997'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 96L0 96'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 96L0 96'~7~2 stroke-width='@SW'~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~422.1288 22.6299C16.0075 28.7511 8.0234 31.874 0.00134547 31.9986M44.7562 45.2573C32.3866 57.6269 16.2133 63.8747 0.00134277 64.0005M67.3836 67.8847C48.7656 86.5027 24.403 95.8749 0.00134412 96.0012'~7~2 stroke-width='@SW'~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~4128 96C110.327 96 96 110.327 96 128'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~464 -6.35781e-07C64 35.3462 35.3462 64 0 64'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~496 0L96 128'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 96C81.6731 96 96 81.6731 96 64C96 46.3269 81.6731 32 64 32'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9~596' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='96' r='9' fill='@BG'~0~9",
+    "~4128 64V128H0L2.79753e-06 64C4.34256e-06 28.6538 28.6538 -1.54503e-06 64 0C99.3462 1.54503e-06 128 28.6538 128 64Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~516' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='112' r='9' fill='@BG'~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~422.1288 22.6299C16.0075 28.7511 8.0234 31.874 0.00134547 31.9986M44.7562 45.2573C32.3866 57.6269 16.2133 63.8747 0.00134277 64.0005M67.3836 67.8847C48.7656 86.5027 24.403 95.8749 0.00134412 96.0012'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~6128' y1='64' x2='-8.87604e-09' y2='64'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~464 128C64 92.6538 35.3462 64 0 64'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~696.5' y1='3.07317e-08' x2='96.5' y2='128'~7~2 stroke-width='@SW'~9~632.5' y1='3.07317e-08' x2='32.5' y2='128'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~496 0L96 128'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~40 128L128 0'~7~3~2 stroke-width='@SW'~9~40 94L94 0'~7~3~2 stroke-width='@SW'~9~40 64L64 0'~7~3~2 stroke-width='@SW'~9~40 32L32 0'~7~3~2 stroke-width='@SW'~9~516' cy='112' r='11.5' fill='@BG'~0~9~516' cy='112' r='9'~1 stroke='@FG' stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~432 128C32 110.327 17.6731 96 0 96'~7~2 stroke-width='@SW'~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~496 0L96 128'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~615.9964' y1='111.997' x2='47.9964' y2='79.9965'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~496 1.90735e-06C96 53.0193 53.0193 96 0 96'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~616.0035' y1='15.9965' x2='48.0035' y2='47.9965'~7~2 stroke-width='@SW'~9~516' cy='16' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='16' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~486.8823 41.6275C74.3855 29.1307 54.1242 29.1307 41.6274 41.6275C29.1307 54.1243 29.1307 74.3855 41.6274 86.8823'~7~2 stroke-width='@SW'~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9\u003cline y1='-0.5' x2='45.2548' y2='-0.5' transform='matrix(0.707107 -0.707107 -0.707107 -0.707107 79.6499 47.6499)'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~6128' y1='64' x2='-8.87604e-09' y2='64'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 96L0 96'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~564' cy='64' r='48'~7~2 stroke-width='@SW'~9~564' cy='96' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='96' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~615.9965' y1='111.997' x2='47.9965' y2='79.9965'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~615.9965' y1='111.997' x2='47.9965' y2='79.9965'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~464 112C90.5097 112 112 90.5097 112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~496 64C96 81.6731 81.6731 96 64 96'~7~2 stroke-width='@SW'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~564' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='32' r='9' fill='@BG'~0~9",
+    "~8width='128' height='128'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~40 128C4.63574e-06 92.6489 14.3309 60.6449 37.5 37.4807'~7~2 stroke-width='@SW'~9~432 128C32 101.492 42.7436 77.4939 60.1138 60.1217'~7~2 stroke-width='@SW'~9~464 128C64 110.328 71.1626 94.3287 82.7432 82.7471'~7~2 stroke-width='@SW'~9~495.6284 128C95.6284 119.164 99.2097 111.164 105 105.374'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4128 32C74.9807 32 32 74.9807 32 128'~7~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 92.6538 64 128'~7~2 stroke-width='@SW'~9~4128 96C110.327 96 96 110.327 96 128'~7~2 stroke-width='@SW'~9",
+    "~40.0541 0C70.7217 0.0292317 128 57.3256 128 128C57.3177 128 0.0164917 70.7089 7.62806e-06 0.0305091C7.62851e-06 0.0203397 -4.44317e-10 0.01017 0 0H0.0541Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~464 96C46.3269 96 32 81.6731 32 64'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~4128 96L0 96'~7~2 stroke-width='@SW'~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M48 96C48 104.837 40.8366 112 32 112C23.1634 112 16 104.837 16 96C16 87.1634 23.1634 80 32 80C40.8366 80 48 87.1634 48 96ZM32 104C36.4183 104 40 100.418 40 96C40 91.5817 36.4183 88 32 88C27.5817 88 24 91.5817 24 96C24 100.418 27.5817 104 32 104Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~496 0L96 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4112 64C112 37.4903 90.5097 16 64 16'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00268555 0L127.997 128'~7~3~2 stroke-width='@SW'~9~495.9984 0C95.9984 26.3298 85.3985 50.1839 68.2332 67.5278M63.9983 0C63.9983 17.4933 56.9799 33.3473 45.6054 44.8999M31.9983 0C31.9983 8.65672 28.5609 16.5106 22.9766 22.2711'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 64C92.6538 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='64' r='32'~7~2 stroke-width='@SW'~9~548' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='64' r='9' fill='@BG'~0~9",
+    "~40 0C0 70.6925 57.3075 128 128 128V0H0Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~4128 128C92.6489 128 60.6449 113.669 37.4807 90.5'~7~2 stroke-width='@SW'~9~4128 96C101.492 96 77.4939 85.2564 60.1217 67.8862'~7~2 stroke-width='@SW'~9~4128 64C110.328 64 94.3287 56.8374 82.7471 45.2568'~7~2 stroke-width='@SW'~9~4128 32.3716C119.164 32.3716 111.164 28.7903 105.374 23'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~432 0L32 128'~7~2 stroke-width='@SW'~9~464 0L64 128'~7~2 stroke-width='@SW'~9~496 0L96 128'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~4128 64C92.6538 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9~516' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='112' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9",
+    "~40 64L5.59506e-06 0L128 1.11901e-05V64C128 99.3462 99.3462 128 64 128C28.6538 128 -4.6351e-06 99.3462 0 64Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 96L0 96'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~516' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='64' r='9' fill='@BG'~0~9~580' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~516' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~516' cy='112' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~40 128C4.63574e-06 92.6489 14.3309 60.6449 37.5 37.4807'~7~2 stroke-width='@SW'~9~432 128C32 101.492 42.7436 77.4939 60.1138 60.1217'~7~2 stroke-width='@SW'~9~464 128C64 110.328 71.1626 94.3287 82.7432 82.7471'~7~2 stroke-width='@SW'~9~495.6284 128C95.6284 119.164 99.2097 111.164 105 105.374'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9~4128 32L0 32'~7~2 stroke-width='@SW'~9",
+    "~564' cy='64' r='64'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~464 -6.35781e-07C64 35.3462 35.3462 64 0 64'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~45.59506e-06 128C70.6925 128 128 70.6925 128 0L0 5.59506e-06L5.59506e-06 128Z'~1~0~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~4128 32L0 32'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~564' cy='64' r='64'~1~0~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9~596' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~596' cy='64' r='9' fill='@BG'~0~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9\u003cpath fill-rule='evenodd' clip-rule='evenodd' d='M80 64C80 72.8366 72.8366 80 64 80C55.1634 80 48 72.8366 48 64C48 55.1634 55.1634 48 64 48C72.8366 48 80 55.1634 80 64ZM64 72C68.4183 72 72 68.4183 72 64C72 59.5817 68.4183 56 64 56C59.5817 56 56 59.5817 56 64C56 68.4183 59.5817 72 64 72Z' fill='@BG'~9",
+    "~564' cy='64' r='64'~1~0~9~4128 64C92.6538 64 64 35.3462 64 0'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00268555 0L127.997 128'~7~3~2 stroke-width='@SW'~9~580' cy='48' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='48' r='9' fill='@BG'~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~4128 64L0 64'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4-0.00292969 0L127.997 128'~7~3~2 stroke-width='@SW'~9~580' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~580' cy='80' r='9' fill='@BG'~0~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~464 32C81.6731 32 96 46.3269 96 64'~7~2 stroke-width='@SW'~9~464 16C90.5097 16 112 37.4903 112 64'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00280762 0L127.997 128'~7~3~2 stroke-width='@SW'~9~548' cy='80' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~548' cy='80' r='9' fill='@BG'~0~9",
+    "~8width='128' height='128'~1~0~9~464 0L64 128'~7~2 stroke-width='@SW'~9~496 128C96 110.327 81.6731 96 64 96C46.3269 96 32 110.327 32 128'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~8width='128' height='128'~1~0~9~479.5254 0C79.5254 8.83656 72.3619 16 63.5254 16C54.6888 16 47.5254 8.83656 47.5254 0'~7~2 stroke-width='@SW'~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00268555 0L127.997 128'~7~3~2 stroke-width='@SW'~9\u003cline y1='-0.5' x2='45.2548' y2='-0.5' transform='matrix(0.707107 -0.707107 -0.707107 -0.707107 79.6499 47.6499)'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 64L0 64'~7~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9~532' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='64' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~515' cy='112' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~515' cy='112' r='9' fill='@BG'~0~9~40 0L127.986 127.986'~7~3~2 stroke-width='@SW'~9~432 0L128 96'~7~3~2 stroke-width='@SW'~9~464 0L128 64'~7~3~2 stroke-width='@SW'~9~496 0L128 32'~7~3~2 stroke-width='@SW'~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~432 128C32 74.9807 74.9807 32 128 32'~7~2 stroke-width='@SW'~9",
+    "~8width='128' height='128'~1~0~9~4128 80C119.163 80 112 72.8366 112 64C112 55.1634 119.163 48 128 48'~7~2 stroke-width='@SW'~9",
+    "~4128 128C128 57.3076 70.6925 6.18013e-06 1.11901e-05 0L0 128L128 128Z'~1~0~9~4128 0L0 128'~7~3~2 stroke-width='@SW'~9~564' cy='64' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~564' cy='64' r='9' fill='@BG'~0~9",
+    "~40 127.946C0.0292286 57.2783 57.3256 3.08928e-06 128 0C128 70.6823 70.7089 127.984 0.0305092 128C0.0203397 128 0.01017 128 2.36469e-09 128L0 127.946Z'~1~0~9~4-0.00268555 0L127.997 128'~7~3~2 stroke-width='@SW'~9~496 1.90735e-06C96 53.0193 53.0193 96 0 96'~7~2 stroke-width='@SW'~9",
+    "~464 128H0L5.59506e-06 0L64 5.59506e-06C99.3462 8.68512e-06 128 28.6538 128 64C128 99.3462 99.3462 128 64 128Z'~1~0~9~564' cy='64' r='16'~7~2 stroke-width='@SW'~9~532' cy='32' r='11.5'~1 stroke='@FG' stroke-width='@SW'~9~532' cy='32' r='9' fill='@BG'~0~9",
+    "~4128 0C57.3075 8.42999e-07 -8.42999e-07 57.3075 0 128H128V0Z'~1~0~9~432 0L32 128'~7~2 stroke-width='@SW'~9"
+  ]
+}
+</script>
 <script>
-const $ = (id) => document.getElementById(id);
-let data = null;
+'use strict';
+const $ = id => document.getElementById(id);
+const icons = {
+  server: 'M3 3.5h14v5H3z M3 11.5h14v5H3z M6 6h.1 M6 14h.1',
+  callers:
+    'M4 2.8 7 2l2.2 4.7-2.1 1.9a13 13 0 0 0 4.4 4.4l1.9-2 4.6 2.1-.7 3.2c-.3 1.2-1.6 1.5-3 1.1A17 17 0 0 1 2.8 5.8c-.3-1.3.1-2.6 1.2-3Z',
+  lines: 'M3 8v4 M6.5 4v12 M10 2v16 M13.5 6.5v7 M17 8v4',
+  guests:
+    'M8 11.5a3.5 3.5 0 0 0 5 0l3.2-3.2a3.5 3.5 0 0 0-5-5L9.2 5.4 M12 8.5a3.5 3.5 0 0 0-5 0l-3.2 3.2a3.5 3.5 0 0 0 5 5l2-2',
+  alerts:
+    'M4.9 8a5.1 5.1 0 0 1 10.2 0c0 3 .6 4.3 1.9 5.9H3c1.3-1.6 1.9-2.9 1.9-5.9 M8.4 16.5a2 2 0 0 0 3.2 0 M10 2v.9',
+  apps: 'M3 3h5.4v5.4H3z M11.6 3H17v5.4h-5.4z M3 11.6h5.4V17H3z M11.6 11.6H17V17h-5.4z',
+  devices: 'M8.2 14H2.5V4H16v3 M5 17h3 M6.7 14v3 M11 9h6.5v8.5H11z M14 15.5h.5',
+  status: 'M2 10h4l2.5-6.5 3 13L14 10h4',
+  moon: 'M16.8 12.4A7.5 7.5 0 0 1 7.6 3.2a7.4 7.4 0 1 0 9.2 9.2Z',
+  sun: 'M14 10a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M10 1.5v2 M10 16.5v2 M1.5 10h2 M16.5 10h2 M4 4l1.5 1.5 M14.5 14.5 16 16 M4 16l1.5-1.5 M14.5 5.5 16 4',
+  menu: 'M3 5h14 M3 10h14 M3 15h14',
+  close: 'M4 4l12 12 M16 4 4 16',
+  reload: 'M3 9a7 7 0 1 1 1.2 5 M3 3.5V9h5.5',
+  next: 'M8 5l5 5-5 5',
+  add: 'M3 10h14 M10 3v14',
+  lock: 'M4.5 8h11v9h-11z M7 8V5a3 3 0 0 1 6 0v3 M10 11.5v2',
+  edit: 'M3.5 12.6 13.6 2.5l3.8 3.8L7.3 16.4 3 17z M11 5l3.8 3.8',
+  copy: 'M7 7h10v10H7z M4 13H3V3h10v1',
+  info: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M10 9v5 M10 6v.2',
+  remove: 'M4 5h12 M8 5V3h4v2 M6 5l.6 12h6.8l.6-12 M9 8v6 M11 8v6',
+  phone: 'M5 2h10v16H5z M9 15.5h2',
+  room: 'M3 9v2 M6.5 5v10 M10 3v14 M13.5 6v8 M17 9v2',
+};
+const tabs = {
+  server: 'Call server',
+  callers: 'Call access',
+  lines: 'Party lines',
+  guests: 'Guest links',
+  alerts: 'Notifications',
+  apps: 'Apps',
+  devices: 'Devices',
+  status: 'Diagnostics',
+};
+const icon = name =>
+  `<svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const esc = x =>
+  String(x ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+const btn = (text, action, cls = '', symbol = '') =>
+  `<button type="button" class="push ${cls}" data-do="${esc(action)}">${symbol ? icon(symbol) : ''}${esc(text)}</button>`;
+const tool = (name, action, symbol) =>
+  `<button class="tool" type="button" data-do="${esc(action)}" aria-label="${esc(name)}" title="${esc(name)}">${icon(symbol)}</button>`;
+const note = text => `<div class="note">${icon('info')}<span>${esc(text)}</span></div>`;
+const empty = text => `<p class="empty">${esc(text)}</p>`;
+const list = (rows, none = 'Nothing here yet.') => `<div class="list">${rows.join('') || empty(none)}</div>`;
+const info = pairs =>
+  `<dl class="info">${pairs.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${value}</dd>`).join('')}</dl>`;
+const item = (name, subtitle, actions = '', prefix = '') =>
+  `<div class="item">${prefix}<div class="grow"><b>${esc(name)}</b>${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</div>${actions}</div>`;
+const section = (title, body, button = '', desc = '') =>
+  `<section><div class="between"><h2>${esc(title)}</h2>${button}</div>${desc ? `<p>${esc(desc)}</p>` : ''}${body}</section>`;
+const page = (title, body, action = '', desc = '') =>
+  `<section><div class="head"><h1>${esc(title)}</h1>${action}</div>${desc ? `<p>${esc(desc)}</p>` : ''}${body}</section>`;
+const toggle = (label, desc, on, action) =>
+  `<button type="button" class="switch" role="switch" aria-checked="${!!on}" data-do="${esc(action)}"><span><b>${esc(label)}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span><i></i></button>`;
+const field = (label, key, value = '', placeholder = '', attrs = '') =>
+  `<label><span>${esc(label)}</span><input name="${key}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off" autocapitalize="off" spellcheck="false" ${attrs}></label>`;
+const select = (key, options, value) =>
+  `<select name="${key}" aria-label="${key}">${options.map(([k, v]) => `<option value="${esc(k)}" ${String(k) === String(value) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+const pick = (label, key, options, value) =>
+  `<label><span>${label}</span>${select(key, options, value)}</label>`;
+const choice = (name, options, value) =>
+  `<div class="choice" role="group" aria-label="${esc(name)}">${options.map(([k, v]) => `<button type="button" data-do="${name}:${k}" aria-pressed="${k === value}">${esc(v)}</button>`).join('')}</div>`;
+const badges = text => `<span class="badge">${esc(text)}</span>`;
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
+const normalize = name => '~' + name.trim().toLowerCase().replace(/^~/, '');
+const symbols = JSON.parse($('symbols').textContent);
+
+function syllableIds(who) {
+  if (!/^~(?:[a-z]{3}|[a-z]{6}(?:-[a-z]{6}){0,3}(?:--[a-z]{6}(?:-[a-z]{6}){3})?)$/.test(who)) return null;
+  const parts = who.replace(/[-~]/g, '').match(/.../g);
+  const ids = parts.map((s, i) => (parts.length === 1 || i % 2 ? symbols.suf : symbols.pre).indexOf(s));
+  if (ids.includes(-1)) return null;
+  // A short comet has an incomplete first group of four words.
+  if (ids.length > 8) while (ids.length < 16) ids.unshift(0);
+  return ids;
+}
+const shipName = who => !!syllableIds(who);
+
+// Same grid as Starscape, without needing Starscape installed on the ship.
+function sigil(who) {
+  const ids = syllableIds(who);
+  if (!ids) return '';
+  const n = ids.length,
+    side = n === 1 ? 1 : n <= 4 ? 2 : 4,
+    size = 128 * side;
+  const cells = n === 6 ? [0, 3, 12, 15, 5, 10] : n === 8 ? [0, 3, 12, 15, 5, 6, 9, 10] : null;
+  const paths = ids.map((id, i) => {
+    const cell = cells ? cells[i] : i;
+    const x = (cell % side) * 128,
+      y = n === 2 ? 64 : Math.floor(cell / side) * 128;
+    const path = symbols.g[id]
+      .replace(/~(\d)/g, (_, k) => symbols.t[k])
+      .replaceAll('@FG', 'var(--panel)')
+      .replaceAll('@BG', 'var(--ink)')
+      .replaceAll('@SW', '6');
+    return '<g transform="translate(' + x + ' ' + y + ')">' + path + '</g>';
+  });
+  return (
+    '<svg class="sigil" viewBox="0 0 ' +
+    size +
+    ' ' +
+    size +
+    '" aria-hidden="true"><rect width="100%" height="100%" fill="var(--ink)"/>' +
+    paths.join('') +
+    '</svg>'
+  );
+}
+
+// An avatar chosen by a contact could send a request with the owner's
+// session cookie, even via a redirect. Only use text and local sigils.
+async function nickname(who) {
+  const path = who === me ? 'self' : 'contact/' + who;
+  const card = await json('/~/scry/contacts/v1/' + path + '.json');
+  const name = card?.nickname?.value ?? card?.nickname;
+  return typeof name === 'string' ? name.trim() : '';
+}
+
+const profiles = new Map();
+function identity(who) {
+  return (
+    '<span class="identity" data-who="' +
+    esc(who) +
+    '"><span class="face" aria-hidden="true">' +
+    sigil(who) +
+    '</span>' +
+    '<span class="names"><bdi class="nickname" hidden></bdi><span class="patp" dir="ltr">' +
+    esc(who) +
+    '</span></span></span>'
+  );
+}
+
+function fillProfiles(container) {
+  for (const row of container.querySelectorAll('[data-who]')) {
+    const who = row.dataset.who;
+    if (!profiles.has(who))
+      profiles.set(
+        who,
+        nickname(who).catch(() => {
+          profiles.delete(who);
+          return null;
+        })
+      );
+    profiles.get(who).then(name => {
+      if (!row.isConnected || !name || name === who) return;
+      const label = row.querySelector('.nickname');
+      label.textContent = name;
+      label.hidden = false;
+    });
+  }
+}
+
+// Each section reads only what it displays. Keep the debug report separate
+// from guest codes, contact cards and ICE credentials.
+const sheet = $('sheet'),
+  main = $('page');
+const colors = matchMedia('(prefers-color-scheme: dark)');
+const narrow = matchMedia('(max-width: 670px)');
+const resources = {
+  server: ['sfu', 'ice'],
+  callers: ['policy'],
+  lines: ['rooms', 'lines', 'guests'],
+  guests: ['rooms', 'guests', 'sfu'],
+  alerts: ['debug'],
+  apps: ['debug', 'guests'],
+  devices: ['debug'],
+  status: ['debug'],
+};
+let me,
+  wire,
+  tab = 'server',
+  data = {},
+  generation = 0;
+let busy = false,
+  previousFocus,
+  toastTimer,
+  freshCode;
+const requireValue = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const signedOut = 'You’re signed out. Sign in to continue.';
+
+async function request(path, body) {
+  const writing = body !== undefined;
+  let response;
+  try {
+    response = await fetch(path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+      ...(writing
+        ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+        : {}),
+    });
+  } catch {
+    throw new Error(
+      writing
+        ? 'The ship didn’t answer. Refresh before retrying to see whether it saved the change.'
+        : 'Couldn’t reach your ship. Try refreshing.'
+    );
+  }
+  if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) throw new Error(signedOut);
+  if (writing && response.status === 422)
+    throw new Error('Trunk refused that change. Check the settings and try again.');
+  if (writing && response.status === 400)
+    throw new Error('Trunk couldn’t read that change. Check the entries and your desk version.');
+  requireValue(
+    writing ? response.status === 204 : response.ok,
+    'Your ship answered with HTTP ' + response.status + '.'
+  );
+  return response;
+}
+async function json(path) {
+  const res = await request(path);
+  try {
+    return await res.json();
+  } catch {
+    throw new Error('Your ship returned unreadable settings.');
+  }
+}
+const read = key => json('/~/scry/trunk/' + key + '.json');
+const post = (action, value) => request('/apps/trunk/action', { [action]: value });
+
+// Never infer success from the switch or the last submitted form.
+async function save(action, value, resource, matches) {
+  await post(action, value);
+  let actual;
+  try {
+    actual = await read(resource);
+  } catch (e) {
+    throw new Error('Trunk accepted the change, but it couldn’t be verified. ' + e.message);
+  }
+  requireValue(
+    matches(actual),
+    'The saved setting differs from your change. Refresh to see the current value.'
+  );
+  return actual;
+}
+
+function message(text = '', kind = 'action') {
+  const banner = $('banner');
+  banner.dataset.kind = !text ? '' : text.includes(signedOut) ? 'auth' : kind;
+  banner.hidden = !text;
+  banner.textContent = text;
+  if (!text) return;
+  if (banner.dataset.kind === 'auth') {
+    const link = document.createElement('a');
+    link.href = '/~/login?redirect=/apps/trunk';
+    link.textContent = 'Sign in';
+    banner.append(link);
+  } else {
+    const button = document.createElement('button');
+    button.textContent = 'Refresh';
+    button.onclick = () => refresh(true);
+    banner.append(button);
+  }
+}
+function notice(text) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  toastTimer = setTimeout(() => ($('toast').textContent = ''), 3400);
+}
+function dismiss() {
+  if (sheet.open) sheet.close();
+  sheet.replaceChildren();
+}
+function modal(title, body, submit, accept, opts = {}) {
+  if (!sheet.open) previousFocus = document.activeElement;
+  sheet.innerHTML = `<form autocomplete="off"><div class="between"><h2 id="dialogTitle">${esc(title)}</h2>${tool('Close', 'dismiss', 'close')}</div>
+    ${body}<div class="error" hidden role="alert"></div><div class="actions">
+    ${btn(opts.cancel || 'Cancel', 'cancel')}
+    ${submit ? `<button type="submit" class="push strong ${opts.danger ? 'danger' : ''}">${esc(submit)}</button>` : ''}</div></form>`;
+  const form = sheet.querySelector('form');
+  form.querySelector('[data-do="cancel"]').onclick = opts.back || dismiss;
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (!accept || busy) return;
+    const fields = Object.fromEntries(new FormData(form));
+    perform(() => accept(fields, form));
+  };
+  if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0;
+  (
+    form.querySelector('[autofocus],input:not([type=hidden]),select,textarea') ||
+    form.querySelector('.actions button')
+  ).focus();
+  return form;
+}
+function confirmAction(title, text, yes, accept, danger = true) {
+  modal(title, '<p>' + esc(text) + '</p>', yes, accept, { danger });
+}
+
+// Invalidate background reads when a form opens or a write begins. Never
+// replace an open form, or let two submissions race each other.
+async function perform(fn) {
+  if (busy) return;
+  busy = true;
+  ++generation;
+  const form = sheet.querySelector('form');
+  if (form) form.querySelector('.error').hidden = true;
+  const controls = Array.from(
+    (form || main).querySelectorAll('button:enabled,select:enabled,input:enabled,textarea:enabled')
+  );
+  controls.forEach(el => (el.disabled = true));
+  try {
+    await fn();
+  } catch (e) {
+    if (e.message.includes(signedOut)) {
+      dismiss();
+      unavailable(e.message);
+    } else if (sheet.open) {
+      const box = sheet.querySelector('.error');
+      box.textContent = e.message;
+      box.hidden = false;
+      box.scrollIntoView({ block: 'nearest' });
+    } else {
+      await refresh(true);
+      if ($('banner').dataset.kind !== 'auth') message(e.message);
+    }
+  } finally {
+    controls.forEach(el => (el.disabled = false));
+    busy = false;
+  }
+}
+async function done(text, to = tab) {
+  dismiss();
+  await refresh(true, to);
+  if (text) notice(text);
+}
+async function copy(value, what) {
+  try {
+    await navigator.clipboard.writeText(value);
+    notice(what + ' copied');
+  } catch {
+    const form = modal(
+      'Copy ' + what.toLowerCase(),
+      '<textarea readonly>' + esc(value) + '</textarea>',
+      null,
+      null,
+      { cancel: 'Done' }
+    );
+    form.querySelector('textarea').select();
+  }
+}
+function originOf(input, publicAddress = false) {
+  let url;
+  try {
+    url = new URL(input.trim());
+  } catch {}
+  requireValue(
+    url &&
+      ['http:', 'https:'].includes(url.protocol) &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === '/' &&
+      (!publicAddress || /^[a-z0-9.-]+$/.test(url.hostname)),
+    'Enter an HTTP or HTTPS address with a host and optional port only.'
+  );
+  if (!publicAddress && url.protocol === 'http:') {
+    requireValue(
+      ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname),
+      'Use HTTPS for a remote call server.'
+    );
+  }
+  return url.origin;
+}
+function randomEnding() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => chars[b % chars.length]).join('');
+}
+
+// Trunk reports whether a signing key exists, never its value. ICE is
+// different. Its whole list, including unchanged credentials, must round-trip.
+function serverView() {
+  const { sfu, ice } = data;
+  const ready = sfu.configured && sfu.base && sfu.group;
+  const entries = ice.map(server => {
+    const [url, options] = server.url.split('?');
+    const scheme = url.split(':')[0].toUpperCase();
+    const transport =
+      options === 'transport=udp' ? 'UDP' : options === 'transport=tcp' || scheme.endsWith('S') ? 'TCP' : 'UDP';
+    return `<div class="ice"><b>${esc(scheme)}</b><code>${esc(url.slice(scheme.length + 1))}</code><small>${transport}</small></div>`;
+  });
+  return (
+    page(
+      'Call server',
+      info([
+        [
+          'Endpoint',
+          sfu.base
+            ? `<code class="endpoint">${esc(sfu.base)}</code>${tool('Copy server address', 'copyServer', 'copy')}`
+            : 'Not set',
+        ],
+        ['Group', sfu.group ? '<code>' + esc(sfu.group) + '</code>' : 'Not set'],
+        ['Signing key', sfu.configured ? `<span class="key">${icon('lock')}Saved</span>` : 'Not set'],
+      ]) +
+        '<div class="row">' +
+        btn(ready ? 'Change server…' : 'Set up server…', 'change', 'strong') +
+        btn('Check settings', 'check') +
+        (sfu.base || sfu.group || sfu.configured ? btn('Clear server…', 'clearServer', 'danger') : '') +
+        '</div>',
+      ready ? badges('Configured') : '<span class="badge off">Setup needed</span>',
+      'The default server for party lines you host. Lines with their own server keep that setting.'
+    ) +
+    section(
+      'Direct calls',
+      list(entries, 'No STUN or TURN servers configured.'),
+      btn('Edit servers…', 'relays', '', 'edit'),
+      'STUN helps devices connect directly. TURN relays media when they can’t.'
+    ) +
+    note('These settings apply to every app that uses Trunk on this ship.')
+  );
+}
+async function checkSettings() {
+  const [s, ice] = await Promise.all([read('sfu'), read('ice')]);
+  const check = ok => (ok ? badges('Set') : 'Missing');
+  modal(
+    'Check settings',
+    '<p>These are the settings saved on your ship. A call is needed to test connectivity and the signing key.</p>' +
+      list([
+        item('Call server', s.base, check(s.base)),
+        item('Group', s.group, check(s.group)),
+        item('Signing key', '', check(s.configured)),
+        item('STUN', 'Direct connections', check(ice.some(x => /^stuns?:/.test(x.url)))),
+        item('TURN', 'Relayed connections', check(ice.some(x => /^turns?:/.test(x.url)))),
+      ]),
+    null,
+    null,
+    { cancel: 'Done' }
+  );
+}
+
+async function checkCurrentServer() {
+  const current = await read('sfu');
+  requireValue(
+    ['base', 'group', 'configured'].every(k => current[k] === data.sfu[k]),
+    'The server changed elsewhere. Close and refresh before editing.'
+  );
+}
+function clearServer() {
+  confirmAction(
+    'Clear the default call server?',
+    'This removes the address, group and signing key for all apps using Trunk. You’ll need the key to reconnect. Direct call settings and servers set on individual lines stay in place.',
+    'Clear server',
+    async () => {
+      await checkCurrentServer();
+      await save('set-sfu', { base: '', group: '', key: '' }, 'sfu', s => !s.base && !s.group && !s.configured);
+      await done('Default call server cleared');
+    }
+  );
+}
+function changeServer(seed = data.sfu, entries = null) {
+  modal(
+    'Call server',
+    '<p>Use the address, group and signing key supplied by your provider. Trunk can’t show the saved key.</p>' +
+      field('Server address', 'base', seed.base, 'https://…', 'type="url" required maxlength="256"') +
+      field('Group', 'group', seed.group, '', 'required maxlength="150"') +
+      field(
+        'Signing key',
+        'key',
+        '',
+        'Enter the provider’s key',
+        'type="password" autocomplete="new-password" required'
+      ) +
+      pick(
+        'Direct calls',
+        'direct',
+        [
+          ['keep', 'Keep current STUN and TURN servers'],
+          ['change', 'Review STUN and TURN servers too'],
+        ],
+        entries ? 'change' : 'keep'
+      ),
+    'Review',
+    v => {
+      const base = originOf(v.base),
+        group = v.group.trim(),
+        key = v.key.trim();
+      requireValue(
+        /^[a-zA-Z0-9._-]+$/.test(group) && !['.', '..'].includes(group),
+        'Enter one group name without slashes or spaces.'
+      );
+      requireValue(
+        /^[a-zA-Z0-9_-]+$/.test(key) && key.length % 4 !== 1,
+        'Enter the base64url signing key from your provider.'
+      );
+      const server = { base, group, key };
+      if (v.direct === 'change') editRelays(entries || data.ice, server);
+      else reviewServer(server);
+    }
+  );
+}
+function iceEqual(a, b) {
+  return a.length === b.length && a.every((s, i) => ['url', 'user', 'cred'].every(k => s[k] === b[i][k]));
+}
+async function checkRelays() {
+  requireValue(
+    iceEqual(await read('ice'), data.ice),
+    'Direct call settings changed elsewhere. Close and refresh before editing.'
+  );
+}
+async function saveRelays(entries) {
+  await checkRelays();
+  await save('set-ice', { servers: entries }, 'ice', actual => iceEqual(entries, actual));
+}
+function reviewServer(server, entries = null) {
+  const update = entries && !iceEqual(entries, data.ice);
+  const direct = !update
+    ? 'Keep current settings'
+    : entries.length
+      ? 'Replace with ' + plural(entries.length, 'server')
+      : 'Remove all direct call servers';
+  modal(
+    'Save call server?',
+    info([
+      ['From', esc(data.sfu.base || 'No server')],
+      ['To', esc(server.base)],
+      ['Group', esc(server.group)],
+      ['Direct calls', esc(direct)],
+    ]) +
+      '<p>This changes new calls for all apps using Trunk. To switch back, you’ll need the previous signing key.</p>' +
+      (update && !entries.length ? note('Without STUN and TURN, some direct calls may fail.') : ''),
+    'Save server',
+    async () => {
+      await checkCurrentServer();
+      if (update) await checkRelays();
+      await save(
+        'set-sfu',
+        server,
+        'sfu',
+        s => s.configured && s.base === server.base && s.group === server.group
+      );
+      if (update) {
+        try {
+          await saveRelays(entries);
+        } catch (e) {
+          await done('');
+          message('The call server was saved. Direct call settings could not be confirmed. ' + e.message);
+          return;
+        }
+      }
+      await done('Call server saved');
+    },
+    { cancel: 'Back', back: () => (entries ? editRelays(entries, server) : changeServer(server)) }
+  );
+}
+function editRelays(initial, server = null) {
+  const entries = initial.slice();
+  function drawEntries() {
+    const rows = entries.map((s, i) =>
+      item(
+        s.url,
+        s.user ? 'Account ' + s.user : 'No login',
+        `<div class="tools">${tool('Edit entry ' + (i + 1), 'editIce:' + i, 'edit')}${tool('Remove entry ' + (i + 1), 'deleteIce:' + i, 'remove')}</div>`
+      )
+    );
+    const form = modal(
+      'STUN and TURN servers',
+      '<p>Use the direct call settings supplied by your provider.</p>' +
+        list(rows, 'No servers. Direct calls may only work on the same network.') +
+        '<div>' +
+        btn('Add server', 'newIce', '', 'add') +
+        '</div>',
+      server ? 'Review' : 'Save changes',
+      () => {
+        if (server) return reviewServer(server, entries);
+        const commit = async () => {
+          await saveRelays(entries);
+          await done('Direct call settings saved');
+        };
+        if (!entries.length && initial.length) {
+          confirmAction(
+            'Remove all servers?',
+            'Direct calls may only connect on the same network.',
+            'Remove all',
+            commit
+          );
+        } else return commit();
+      },
+      server ? { cancel: 'Back', back: () => changeServer(server, entries) } : {}
+    );
+    form.onclick = e => {
+      const action = e.target.closest('[data-do]')?.dataset.do;
+      if (!action) return;
+      const [cmd, index] = action.split(':');
+      if (cmd === 'deleteIce') {
+        entries.splice(+index, 1);
+        drawEntries();
+      }
+      if (cmd === 'newIce') editEntry(entries.length);
+      if (cmd === 'editIce') editEntry(+index);
+    };
+  }
+  function editEntry(index) {
+    const current = entries[index];
+    const form = modal(
+      current ? 'Edit server' : 'Add server',
+      field('Server URL', 'url', current?.url, 'turn:host:3478?transport=tcp', 'required') +
+        `<div class="fields" id="login">${field('Username', 'user', current?.user)}
+       ${field('Password', 'password', '', current ? 'Leave blank to keep it' : '', 'type="password" autocomplete="new-password"')}</div>`,
+      current ? 'Update' : 'Add',
+      v => {
+        const url = v.url.trim(),
+          user = v.user.trim();
+        const parts =
+          /^(stuns?|turns?):(\[[a-f0-9:]+\]|[a-z0-9][a-z0-9.-]*)(?::(\d+))?(?:\?transport=(tcp|udp))?$/.exec(
+            url
+          );
+        requireValue(
+          parts &&
+            (!parts[3] || (+parts[3] > 0 && +parts[3] <= 65535)) &&
+            (!parts[4] || parts[1].startsWith('turn')),
+          'Enter a valid STUN or TURN address and port.'
+        );
+        requireValue(!entries.some((r, i) => i !== index && r.url === url), 'That address is already listed.');
+        const turn = url.startsWith('turn');
+        const keep = current && current.user === user && current.url === url;
+        const cred = v.password || (keep ? current.cred : '');
+        requireValue(!turn || (user && cred), 'Enter the username and password for this TURN address.');
+        entries[index] = { url, user: turn ? user : '', cred: turn ? cred : '' };
+        drawEntries();
+      },
+      { cancel: 'Back', back: drawEntries }
+    );
+    const update = () => {
+      $('login').hidden = !form.elements.url.value.trim().startsWith('turn');
+    };
+    form.elements.url.oninput = update;
+    update();
+  }
+  drawEntries();
+}
+
+function callersView() {
+  const pol = data.policy;
+  const rows = key =>
+    pol[key].map(
+      (who, i) =>
+        '<div class="item">' +
+        identity(who) +
+        btn(key === 'block' ? 'Unblock' : 'Remove', 'removeShip:' + key + ':' + i) +
+        '</div>'
+    );
+  return (
+    page(
+      'Call access',
+      '<div class="spaced">' +
+        choice(
+          'mode',
+          [
+            ['open', 'Anyone'],
+            ['allow', 'Allowed ships only'],
+          ],
+          pol.mode
+        ) +
+        '</div>',
+      '',
+      'Choose who can ring you directly. Blocked ships can’t call in either mode.'
+    ) +
+    section(
+      'Allowed ships',
+      list(rows('allow'), 'No ships on the allow list.'),
+      btn('Add ship', 'addShip:allow', '', 'add'),
+      pol.mode === 'open'
+        ? 'This list applies when you choose “Allowed ships only”.'
+        : 'Only these ships can ring you.'
+    ) +
+    section('Blocked ships', list(rows('block'), 'No blocked ships.'), btn('Block ship', 'addShip:block'))
+  );
+}
+async function setMode(mode) {
+  if (mode === data.policy.mode) return;
+  await save('set-call-mode', mode, 'policy', p => p.mode === mode);
+  await done('Call access updated');
+}
+function addShip(key) {
+  const block = key === 'block';
+  const form = modal(
+    block ? 'Block a ship' : 'Allow a ship',
+    field('Ship name', 'ship', '', '~sampel-palnet', 'required maxlength="64"') +
+      '<div id="match" hidden></div>' +
+      '<small>' +
+      (block
+        ? 'This also removes the ship from the allow list, forgets its lines and blocks its access to your lines.'
+        : 'This ship can ring you in either mode.') +
+      '</small>',
+    block ? 'Block ship' : 'Allow ship',
+    async v => {
+      const who = normalize(v.ship);
+      requireValue(shipName(who) && who !== me, 'Enter another ship’s name.');
+      const current = await read('policy');
+      requireValue(!current[key].includes(who), 'This ship is already on the list.');
+      requireValue(block || !current.block.includes(who), 'Unblock that ship before adding it here.');
+      await save(key, who, 'policy', p => p[key].includes(who) && !p[block ? 'allow' : 'block'].includes(who));
+      await done(block ? 'Ship blocked' : 'Ship added');
+    },
+    { danger: block }
+  );
+  form.elements.ship.oninput = e => showMembers($('match'), [normalize(e.target.value)]);
+}
+async function removeShip(key, index) {
+  const who = data.policy[key][index];
+  await save('un' + key, who, 'policy', p => !p[key].includes(who));
+  await done(key === 'block' ? 'Ship unblocked' : 'Ship removed');
+}
+function showMembers(box, ships) {
+  const valid = ships.filter(who => who !== me && shipName(who));
+  box.hidden = !valid.length;
+  box.innerHTML = valid.map(identity).join('');
+  fillProfiles(box);
+}
+const memberList = text =>
+  [
+    ...new Set(
+      text
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(normalize)
+    ),
+  ].filter(n => n !== me);
+
+const titleOf = r => r.title || r.name;
+const groupOf = r => (r.group ? r.group.ship + '/' + r.group.name : '');
+const linksOf = g => [...g.links, ...g.invites];
+const sorted = ships => [...ships].sort();
+const sameSet = (a, b) => same(sorted(a), sorted(b));
+
+function linesView() {
+  const hosted = data.rooms.map((r, i) => {
+    const count = new Set([me, ...r.members]).size;
+    const links = linksOf(data.guests).filter(l => l.name === r.name).length;
+    const detail = [
+      plural(count, 'member'),
+      groupOf(r),
+      r['custom-sfu'] ? 'Own server' : plural(links, 'guest link'),
+    ];
+    return `<button class="entry" data-do="room:${i}">${icon('room')}<span class="grow"><b>${esc(titleOf(r))}</b>
+      <small>${esc(detail.filter(Boolean).join(' · '))}</small></span>${icon('next')}</button>`;
+  });
+  const other = data.lines.map(
+    line =>
+      `<div class="item other-line"><b>${esc(titleOf(line))}</b><span class="host">Hosted by</span>${identity(line.host)}</div>`
+  );
+  return (
+    page(
+      'Party lines',
+      list(hosted, 'No party lines yet.'),
+      btn('New line', 'room', 'strong', 'add'),
+      'Manage group calls hosted on your ship.'
+    ) +
+    section(
+      'On other ships',
+      list(other, 'No lines on other ships.'),
+      '',
+      'Other hosts manage access to these lines.'
+    )
+  );
+}
+
+function roomName(title, rooms) {
+  const base =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .slice(0, 40)
+      .replace(/^-+|-+$/g, '') || 'line';
+  let name = base,
+    n = 2;
+  while (rooms.some(r => r.name === name)) name = base + '-' + n++;
+  return name;
+}
+
+// Ask for Tlon groups only while creating a line. Missing Tlon leaves
+// manual membership and guest-only lines available.
+async function loadGroups(form) {
+  const select = form.elements.group;
+  try {
+    const groups = await json('/~/scry/groups/v2/groups.json');
+    if (!form.isConnected) return;
+    for (const [flag, g] of Object.entries(groups).sort()) {
+      const [ship, slug] = flag.split('/');
+      if (shipName(ship) && slug) select.add(new Option(g?.meta?.title || flag, flag));
+    }
+  } catch {
+    if (form.isConnected)
+      form.querySelector('.group-hint').textContent =
+        'Tlon groups unavailable. You can still create a line without a group.';
+  }
+}
+const groupPicker = () =>
+  pick('Tlon group', 'group', [['', 'No group']], '') + '<small class="group-hint"></small>';
+const listenControl = on =>
+  toggle(
+    'Allow listen-only links',
+    'Clients can issue listening links for this line.',
+    on,
+    'formToggle:listen'
+  );
+const checked = (form, key) =>
+  form.querySelector('[data-do="formToggle:' + key + '"]').getAttribute('aria-checked') === 'true';
+
+async function currentRoom(old) {
+  const r = (await read('rooms')).find(room => room.name === old.name);
+  requireValue(
+    r &&
+      r.title === old.title &&
+      r.listen === old.listen &&
+      groupOf(r) === groupOf(old) &&
+      r['custom-sfu'] === old['custom-sfu'] &&
+      sameSet(r.members, old.members) &&
+      sameSet(r.admins, old.admins),
+    'This line changed elsewhere. Close and refresh before editing.'
+  );
+  return r;
+}
+
+// open-room updates the full manual roster, even when removing its last
+// member. Trunk preserves gates, mutes, group, admins supplied here and SFU.
+// configure-room would keep the old roster on an empty list and can
+// auto-bind new lines by name. A group is always an explicit choice here.
+async function writeRoom(old, title, ships, flag, listen) {
+  requireValue(title, 'Give the line a title.');
+  requireValue(ships.every(shipName), 'Check the ship names in the member list.');
+  const room = old ? await currentRoom(old) : null;
+  const name = room ? room.name : roomName(title, await read('rooms'));
+  let saved = false;
+  try {
+    if (
+      !room ||
+      room.title !== title ||
+      (!room.group &&
+        !sameSet(
+          ships,
+          room.members.filter(s => s !== me)
+        ))
+    ) {
+      if (room?.group) {
+        await post('configure-room', {
+          host: me,
+          name,
+          open: true,
+          listen,
+          'keep-sfu': true,
+          sfu: null,
+          title,
+          members: [],
+          admins: [],
+        });
+      } else {
+        const members = room?.members.includes(me) ? [me, ...ships] : ships;
+        // Removing a member must also remove any admin rights they held.
+        const admins = room
+          ? room.admins.filter(s => s === me || members.includes(s) || !room.members.includes(s))
+          : [me];
+        await post('open-room', { name, title, members, admins });
+      }
+      saved = true;
+    }
+    if (!room && flag) {
+      const cut = flag.indexOf('/');
+      await post('bind-room', { name, group: { ship: flag.slice(0, cut), name: flag.slice(cut + 1) } });
+    }
+    if ((room?.listen || false) !== listen && !(room?.group && room.title !== title)) {
+      await post('set-room-listen', { name, listen });
+      saved = true;
+    }
+    const actual = (await read('rooms')).find(r => r.name === name);
+    requireValue(
+      actual &&
+        actual.title === title &&
+        actual.listen === listen &&
+        groupOf(actual) === flag &&
+        (flag ||
+          sameSet(
+            actual.members.filter(w => w !== me),
+            ships
+          )),
+      'The line’s saved settings differ from the request.'
+    );
+    return name;
+  } catch (e) {
+    if (!saved) throw e;
+    await done('', 'lines');
+    message('The line was saved, but not all settings could be confirmed. ' + e.message);
+    return null;
+  }
+}
+
+function editRoom(index) {
+  const old = data.rooms[index],
+    managed = old?.group;
+  const ships = old?.members.filter(s => s !== me) || [];
+  const roster = managed
+    ? info([['Tlon group', esc(groupOf(old))]]) +
+      '<small>Tlon manages the members and admins of this line.</small>'
+    : `<div id="manual" class="fields"><label><span>Members</span><textarea name="members" placeholder="~sampel-palnet" spellcheck="false">${esc(ships.join(', '))}</textarea></label>
+       <small>Separate ship names with commas. You’re included as the host. Removing a member also removes their admin rights.</small></div>`;
+  const form = modal(
+    old ? 'Edit party line' : 'New party line',
+    field('Title', 'title', old?.title || old?.name, 'Weekly meetup', 'required maxlength="80"') +
+      (old ? '' : groupPicker()) +
+      roster +
+      '<div id="members" hidden></div>' +
+      (old?.['custom-sfu']
+        ? note('This line uses its own server at ' + old['sfu-base'] + '. Guest links are unavailable.')
+        : '') +
+      listenControl(old?.listen) +
+      (old
+        ? '<div class="row">' +
+          btn('Close line…', 'closeRoom', 'danger') +
+          (old['custom-sfu'] ? '' : btn('New guest link…', 'newLink')) +
+          '</div>'
+        : ''),
+    old ? 'Save changes' : 'Create line',
+    async v => {
+      const flag = old ? groupOf(old) : v.group;
+      const name = await writeRoom(
+        old,
+        v.title.trim(),
+        flag ? [] : memberList(v.members),
+        flag,
+        checked(form, 'listen')
+      );
+      if (name) await done(old ? 'Party line updated' : 'Party line created');
+    }
+  );
+  if (!old) loadGroups(form);
+  const update = () => {
+    const group = form.elements.group?.value;
+    if (!managed) $('manual').hidden = !!group;
+    showMembers($('members'), managed ? ships : group ? [] : memberList(form.elements.members.value));
+  };
+  if (!managed) form.elements.members.oninput = update;
+  if (!old) form.elements.group.onchange = update;
+  update();
+  if (!old) return;
+  const lock = () => form.querySelectorAll('.row button').forEach(b => (b.disabled = true));
+  form.addEventListener('input', lock);
+  form.querySelector('[role=switch]').addEventListener('click', lock);
+  form.querySelector('[data-do="closeRoom"]').onclick = () =>
+    confirmAction(
+      'Close ' + titleOf(old) + '?',
+      'This removes the party line and ends its guest links.',
+      'Close line',
+      async () => {
+        await currentRoom(old);
+        await save('close-room', { name: old.name }, 'rooms', rooms => !rooms.some(r => r.name === old.name));
+        await done('Party line closed');
+      }
+    );
+  const invite = form.querySelector('[data-do="newLink"]');
+  if (invite) invite.onclick = () => newLink(old.name);
+}
+
+// Owner links stay on the ship. The public address is for links made by apps.
+const publicOrigin = location.protocol === 'https:' && !/^(localhost$|127\.|\[::1\])/.test(location.hostname);
+const linkUrl = link => location.origin + link.path;
+const linkTitle = link => data.rooms.find(r => r.name === link.name)?.title || link.name;
+
+function until(secs) {
+  const s = secs - Date.now() / 1000;
+  if (s <= 0) return 'expired';
+  if (s < 3600) return 'ends in ' + Math.max(1, Math.round(s / 60)) + ' min';
+  if (s < 86400) return 'ends in ' + Math.round(s / 3600) + ' h';
+  return 'ends in ' + plural(Math.round(s / 86400), 'day');
+}
+function guestsView() {
+  const g = data.guests;
+  const rows = linksOf(g).map((link, i) => {
+    const seats = link.expires
+      ? link.uses + ' of ' + (link.uses + link.guests) + ' seats left · ' + until(link.expires)
+      : 'Permanent';
+    const detail = seats + ' · ' + (link.speak ? 'May speak' : 'Watch and listen');
+    const custom = data.rooms.find(r => r.name === link.name)?.['custom-sfu'];
+    return `<div class="item device${freshCode === link.code ? ' fresh' : ''}"><div class="grow">
+      <b>${esc(linkTitle(link))}</b><small>${esc(detail)}</small>
+      <span class="meta">${esc(linkUrl(link))}</span>
+      ${custom ? '<small>This line uses another server and can’t seat guests.</small>' : ''}
+      <div class="actions">${btn('Copy link', 'copyLink:' + i)}
+        ${navigator.share ? btn('Share', 'shareLink:' + i) : ''}${btn('Revoke', 'revoke:' + i, 'danger')}</div></div></div>`;
+  });
+  return (
+    page(
+      'Guest links',
+      (!data.sfu.configured ? note('Set up the call server before guests can join.') : '') +
+        (!publicOrigin
+          ? note(
+              'You opened Trunk at ' +
+                location.origin +
+                '. Open it at your ship’s public HTTPS address to copy links for guests on other networks.'
+            )
+          : '') +
+        list(rows, 'No active guest links.'),
+      btn('New link', 'newLink', 'strong', 'add'),
+      'Invite people without a ship. Anyone with the link can join while it’s active.'
+    ) +
+    section(
+      'Public address',
+      `<div class="item">${icon('guests')}<code class="grow">${esc(g.origin || 'No public address')}</code>${btn('Edit…', 'publicAddress')}</div>` +
+        (g.origin.startsWith('http:')
+          ? note('An HTTP address only works with an HTTP call server. Use HTTPS for public calls.')
+          : ''),
+      '',
+      'Apps use this ship address for guest tickets. Changing it leaves the call server alone.'
+    )
+  );
+}
+function publicAddress() {
+  modal(
+    'Ship’s public address',
+    field(
+      'Public address',
+      'origin',
+      data.guests.origin,
+      'https://…',
+      'type="url" maxlength="256" id="g-public"'
+    ) + '<p>Use the address people visit to reach this ship. Leave it blank to clear it.</p>',
+    'Save changes',
+    async v => {
+      const origin = v.origin.trim() ? originOf(v.origin, true) : '';
+      await save('set-origin', origin, 'guests', g => g.origin === origin);
+      await done('Public address updated');
+    }
+  );
+}
+async function shareLink(link) {
+  const title = linkTitle(link);
+  try {
+    await navigator.share({ title, text: 'Join ' + title, url: linkUrl(link) });
+  } catch (e) {
+    if (e.name !== 'AbortError') await copy(linkUrl(link), 'Link');
+  }
+}
+function revoke(link) {
+  confirmAction(
+    'Revoke this link?',
+    'Nobody new can join ' + linkTitle(link) + ' with it. Current guests can stay until they leave.',
+    'Revoke',
+    async () => {
+      await save('revoke-invite', link.code, 'guests', g => !linksOf(g).some(l => l.code === link.code));
+      await done('Guest link revoked');
+    }
+  );
+}
+function newLink(selected) {
+  const eligible = data.rooms.filter(r => !r['custom-sfu']);
+  const rooms = eligible.map(r => [r.name, titleOf(r)]);
+  rooms.push(['', 'New line…']);
+  const form = modal(
+    'New guest link',
+    pick('Party line', 'room', rooms, selected || eligible[0]?.name || '') +
+      `<div class="fields" id="g-new-title">${field('Title', 'title', '', 'Weekly meetup', 'maxlength="80" id="g-title"')}${groupPicker()}</div>` +
+      pick(
+        'Link type',
+        'kind',
+        [
+          ['once', 'Expiring invite'],
+          ['permanent', 'Permanent link'],
+        ],
+        'once'
+      ) +
+      `<div class="half" id="g-uses-row">${field('People', 'uses', 10, '', 'type="number" min="1" max="1000" required')}
+      ${pick(
+        'Lasts',
+        'ttl',
+        [
+          [3600, '1 hour'],
+          [86400, '1 day'],
+          [604800, '1 week'],
+          [2592000, '30 days'],
+        ],
+        86400
+      )}</div>
+    <div class="fields" id="recurring" hidden>${field('Link name', 'code', '', 'weekly-meetup', 'id="g-code" maxlength="55"')}
+    ${toggle('Add a random ending', 'Makes the link harder to guess.', true, 'formToggle:tail')}</div>` +
+      toggle('Guests may speak', 'Off lets guests watch and listen only.', true, 'formToggle:speak'),
+    'Create link',
+    async v => {
+      const permanent = v.kind === 'permanent',
+        speak = checked(form, 'speak');
+      let code;
+      if (permanent) {
+        code = v.code.trim().toLowerCase().replace(/\s+/g, '-');
+        requireValue(
+          /^[a-z][a-z0-9-]{2,54}$/.test(code),
+          'Use 3 to 55 letters, digits and hyphens, starting with a letter.'
+        );
+        if (checked(form, 'tail')) code += '-' + randomEnding();
+      }
+      const before = await read('guests');
+      const existing = new Set(linksOf(before).map(l => l.code));
+      if (permanent && existing.has(code)) {
+        requireValue(
+          before.links.some(l => l.code === code),
+          'Choose a different link name.'
+        );
+        if (!confirm('This permanent link already exists. Replace its room and permissions?')) return;
+      }
+      let name = v.room;
+      if (name) {
+        const target = (await read('rooms')).find(r => r.name === name);
+        requireValue(target && !target['custom-sfu'], 'This line can’t seat guests. Refresh the list.');
+      } else {
+        name = await writeRoom(null, v.title.trim(), [], v.group, false);
+        if (!name) return;
+        // A retry after a failed link action must reuse the new line.
+        form.elements.room.add(new Option(v.title.trim(), name));
+        form.elements.room.value = name;
+        showFields();
+      }
+      if (permanent) await post('guest-link', { name, code, speak });
+      else await post('invite-guests', { name, speak, ttl: +v.ttl, uses: +v.uses });
+      let now;
+      try {
+        now = await read('guests');
+      } catch (e) {
+        await done('', 'guests');
+        message('Trunk accepted the link. Check the guest list before trying again. ' + e.message);
+        return;
+      }
+      const matches = (permanent ? now.links : now.invites).filter(
+        l => l.name === name && l.speak === speak && (permanent ? l.code === code : !existing.has(l.code))
+      );
+      freshCode = matches.length === 1 ? matches[0].code : null;
+      await done(freshCode ? 'Guest link saved' : 'Check the refreshed list to confirm your link', 'guests');
+    }
+  );
+  let asked = false;
+  function showFields() {
+    const fresh = !form.elements.room.value,
+      permanent = form.elements.kind.value === 'permanent';
+    $('g-new-title').hidden = !fresh;
+    form.elements.title.required = fresh;
+    if (fresh && !asked) {
+      asked = true;
+      loadGroups(form);
+    }
+    $('g-uses-row').hidden = permanent;
+    form.elements.uses.disabled = permanent;
+    $('recurring').hidden = !permanent;
+    form.elements.code.required = permanent;
+  }
+  form.elements.room.onchange = form.elements.kind.onchange = showFields;
+  showFields();
 }
 
 function ago(ms) {
@@ -211,566 +2256,469 @@ function ago(ms) {
   if (s < 86400) return Math.round(s / 3600) + ' h ago';
   return new Date(ms).toLocaleString();
 }
-
-// Who set the banner: 'load' and 'guests' clear only their own, and an
-// action's stays until the next action.
-let bannerBy = '';
-function banner(text, link, by = 'act') {
-  const b = $('banner');
-  bannerBy = text ? by : '';
-  // the poll repeats an error every 15 s: say it, and scroll to it, once
-  if (text + (link ? ' ' + link.text : '') === (b.hidden ? '' : b.textContent)) return;
-  b.textContent = text;
-  if (link) {
-    b.append(' ');
-    const a = el('a', null, link.text);
-    a.href = link.href;
-    b.append(a);
-  }
-  b.hidden = !text;
-  // the page is long, so bring an error to where the owner is looking
-  if (text) b.scrollIntoView({ block: 'nearest' });
-}
-
-async function load() {
-  let r;
-  try {
-    r = await fetch('/~/scry/trunk/debug.json', { credentials: 'same-origin', cache: 'no-store' });
-  } catch (e) {
-    banner('Could not reach your ship.', null, 'load');
-    return;
-  }
-  if (r.status === 401 || r.status === 403) {
-    banner('You are signed out.', { text: 'Sign in', href: '/~/login?redirect=/apps/trunk' }, 'load');
-    return;
-  }
-  if (!r.ok) {
-    banner('Your ship answered ' + r.status + '. Is trunk installed and running?', null, 'load');
-    return;
-  }
-  data = await r.json();
-  if (bannerBy === 'load') banner('');
-  render();
-  loadGuests();
-}
-
-async function scry(path) {
-  const r = await fetch('/~/scry/trunk/' + path, { credentials: 'same-origin', cache: 'no-store' });
-  if (!r.ok) throw new Error(String(r.status));
-  return r.json();
-}
-
-function until(secs) {
-  const s = secs - Date.now() / 1000;
-  if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min';
-  if (s < 86400) return Math.round(s / 3600) + ' h';
-  const d = Math.round(s / 86400);
-  return d + (d === 1 ? ' day' : ' days');
-}
-
-async function loadGuests() {
-  const ask = ++guestAsk;
-  let g, rooms;
-  try {
-    [g, rooms] = await Promise.all([scry('guests.json'), scry('rooms.json')]);
-  } catch (e) {
-    if (ask !== guestAsk) return;
-    banner('Could not load your guest links.', null, 'guests');
-    return;
-  }
-  // a newer ask will show what an action changed; this answer may not
-  if (ask !== guestAsk) return;
-  if (bannerBy === 'guests') banner('');
-  // a rebuild closes an open picker and loses a button's "Copied", so
-  // rebuild only when something changed
-  const seen = JSON.stringify([g, rooms]);
-  if (seen === lastGuests) return;
-  lastGuests = seen;
-  hosted = rooms.map((r) => r.name);
-  linked = new Set(g.links.map((l) => l.code));
-  const title = {};
-  for (const r of rooms) title[r.name] = r.title || r.name;
-
-  // a line on its own call server cannot seat guests
-  const lines = rooms.filter((r) => !r['custom-sfu']).map((r) => r.name);
-  const pick = $('g-room');
-  pick.replaceChildren();
-  for (const n of lines) {
-    const o = el('option', null, title[n]);
-    o.value = n;
-    pick.append(o);
-  }
-  const fresh = el('option', null, 'New line…');
-  fresh.value = '';
-  pick.append(fresh);
-  pick.value = (chosen === '' || lines.includes(chosen)) ? chosen : (lines[0] || '');
-  newLine();
-  $('g-make').disabled = making;
-
-  const box = $('invites');
-  box.replaceChildren();
-  if (!g.invites.length && !g.links.length) box.append(el('div', 'empty', 'No links yet.'));
-  const linkRow = (title, meta, link, code) => {
-    const row = el('div', 'device');
-    row.append(el('div', 'name', title));
-    row.append(el('div', 'meta', meta));
-    row.append(el('div', 'meta', link));
-    const actions = el('div', 'actions');
-    const copy = el('button', null, 'Copy link');
-    copy.onclick = async () => {
-      await copyText(link);
-      copy.textContent = 'Copied';
-      setTimeout(() => { copy.textContent = 'Copy link'; }, 2500);
-    };
-    const revoke = el('button', null, 'Revoke');
-    revoke.onclick = async () => {
-      if (!confirm('Revoke this link? Nobody new can join with it, and its guests cannot rejoin.')) return;
-      if (await act({ 'revoke-invite': code })) reloadGuests();
-    };
-    actions.append(copy);
-    // a phone's own share sheet: messages, mail, a calendar
-    if (navigator.share) {
-      const share = el('button', null, 'Share');
-      share.onclick = () => navigator.share({ title, text: 'Join ' + title, url: link }).catch(() => {});
-      actions.append(share);
-    }
-    actions.append(revoke);
-    row.append(actions);
-    box.append(row);
-    codes.push(code);
-    // the link the owner just made: mark it, and put Copy under their hand
-    if (justMade && !shown.has(code)) {
-      row.classList.add('fresh');
-      if (!box.querySelector('.fresh ~ .fresh')) {
-        row.scrollIntoView({ block: 'nearest' });
-        copy.focus();
-      }
-    }
-  };
-  const codes = [];
-  for (const l of g.links.slice().sort((a, b) => a.code.localeCompare(b.code))) {
-    linkRow(title[l.name] || l.name, 'Permanent, no seat limit · ' + (l.speak ? 'may speak' : 'watch and listen only'), location.origin + l.path, l.code);
-  }
-  for (const i of g.invites.slice().sort((a, b) => b.expires - a.expires)) {
-    const seats = i.uses + ' of ' + (i.uses + i.guests) + ' seats left';
-    linkRow(title[i.name] || i.name, seats + ' · ' + (i.speak ? 'may speak' : 'watch and listen only') + ' · ends in ' + until(i.expires), location.origin + i.path, i.code);
-  }
-
-  shown = new Set(codes);
-  justMade = false;
-
-  const hosts = $('hosts');
-  hosts.replaceChildren();
-  if (!g.apps.length) hosts.append(el('div', 'empty', 'No app has asked to host calls.'));
-  for (const a of g.apps) {
-    const row = el('div', 'row');
-    // an app an agent names, such as grubbery's calendar, is agent/name
-    const cut = a.agent.indexOf('/');
-    const lab = el('label', null, cut < 0 ? a.agent : a.agent.slice(cut + 1) + ' (through ' + a.agent.slice(0, cut) + ')');
-    lab.htmlFor = 'host-' + a.agent;
-    const n = a.rooms.length;
-    lab.append(el('span', 'hint', n ? n + ' room' + (n === 1 ? '' : 's') + ' open' : 'no rooms open'));
-    const on = el('input');
-    on.type = 'checkbox';
-    on.id = 'host-' + a.agent;
-    on.checked = !!a.allowed;
-    on.onchange = async () => {
-      on.disabled = true;
-      // an app's links need this ship's address: this page's, if public
-      if (on.checked && !g.origin && location.protocol === 'https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
-        await act({ 'set-origin': location.origin });
-      }
-      await act({ 'app-hosting': { agent: a.agent, allow: on.checked } });
-      reloadGuests();
-    };
-    row.append(lab, on);
-    hosts.append(row);
-  }
-
-  const listeners = $('listeners');
-  listeners.replaceChildren();
-  const heard = g.listeners || [];  // none before wire 20
-  if (!heard.length) listeners.append(el('div', 'empty', 'No app has asked to hear calls.'));
-  for (const a of heard) {
-    const row = el('div', 'row');
-    const lab = el('label', null, a.agent);
-    lab.htmlFor = 'listener-' + a.agent;
-    if (a.agent === 'grubbery') lab.append(el('span', 'hint', 'This lets every grubbery app that may read them hear your calls.'));
-    if (a.agent === 'spider') lab.append(el('span', 'hint', 'This lets every thread on your ship hear your calls.'));
-    const on = el('input');
-    on.type = 'checkbox';
-    on.id = 'listener-' + a.agent;
-    on.checked = a.allowed;
-    on.onchange = async () => {
-      on.disabled = true;
-      await act({ 'app-events': { agent: a.agent, allow: on.checked } });
-      reloadGuests();
-    };
-    const remove = el('button', null, 'Remove');
-    remove.setAttribute('aria-label', 'Remove ' + a.agent);
-    remove.onclick = async () => {
-      remove.disabled = true;
-      await act({ 'app-events-forget': a.agent });
-      reloadGuests();
-    };
-    row.append(lab, on, remove);
-    listeners.append(row);
-  }
-
-  if (!typing) $('g-public').value = g.origin || '';
-  $('g-public-http').hidden = !/^http:/.test(g.origin || '');
-}
-
-// the ship's public address, which an app's link names (wire 19). After
-// a change the field shows what the ship kept, refused or not.
-let typing = false;  // the owner is changing the field, so leave it be
-$('g-public').oninput = () => { typing = true; };
-$('g-public').onblur = () => { typing = false; };
-$('g-public').onchange = async () => {
-  typing = false;
-  const v = $('g-public').value.trim().toLowerCase().replace(/\/+$/, '');
-  if (v && !/^https?:\/\/[a-z0-9.:-]+$/.test(v)) {
-    banner('An address is https:// and a host, such as https://urbit.example, with nothing after it.');
-  } else {
-    await act({ 'set-origin': v });
-  }
-  reloadGuests();
+const switches = {
+  dm: ['Direct messages', ''],
+  club: ['Group DMs', ''],
+  replies: ['Thread replies', ''],
+  calls: ['Incoming calls', 'Ring your registered devices.'],
+  reads: ['Clear read notifications', 'Dismiss alerts when you read the chat elsewhere.'],
+  notices: ['Alerts from apps', 'Control each app separately under Apps.'],
 };
-
-// the Tlon groups this ship is in, for a new line's members
-async function loadGroups() {
-  let groups;
-  try {
-    const r = await fetch('/~/scry/groups/v2/groups.json', { credentials: 'same-origin', cache: 'no-store' });
-    if (!r.ok) return;
-    groups = await r.json();
-  } catch (e) {
-    return;
-  }
-  const sel = $('g-group');
-  for (const [flag, gr] of Object.entries(groups || {}).sort()) {
-    const o = el('option', null, (gr && gr.meta && gr.meta.title) || flag);
-    o.value = flag;
-    sel.append(o);
-  }
+function alertsView() {
+  const k = data.debug.kinds;
+  const setting = key => toggle(...switches[key], k[key], 'notify:' + key);
+  return (
+    page(
+      'Notifications',
+      list([
+        setting('dm'),
+        setting('club'),
+        item(
+          'Channel posts',
+          '',
+          select(
+            'channel',
+            [
+              ['all', 'All that notify'],
+              ['mentions', 'Mentions only'],
+              ['none', 'None'],
+            ],
+            k.channel
+          )
+        ),
+        setting('replies'),
+      ]),
+      '',
+      'Choose which Tlon alerts reach your registered devices. Talon’s chat and group settings also apply.'
+    ) +
+    section('Calls and apps', list([setting('calls'), setting('notices')])) +
+    section('Across devices', list([setting('reads')]))
+  );
 }
-
-let hosted = [];
-let linked = new Set();  // the permanent links' codes
-let lastGuests = '';
-let guestAsk = 0;        // the latest loadGuests
-let shown = new Set();   // the link codes on screen
-let justMade = false;    // the next rebuild follows a Make
-let making = false;      // a Make is running, so a rebuild leaves its button off
-// after an action, rebuild even if nothing changed: a refused one must
-// still give back the button or switch it disabled
-function reloadGuests() {
-  lastGuests = '';
-  return loadGuests();
+async function notify(key, value) {
+  // This action replaces the entire record. Keep changes from other clients.
+  const { kinds } = await read('debug');
+  const next = { ...kinds, [key]: value };
+  await save('push-kinds', next, 'debug', d => d.kinds[key] === value);
+  await done('Notification settings saved');
 }
-let chosen;  // the line picked, kept across reloads; '' is a new line
-let groupsAsked = false;
-function newLine() {
-  const fresh = $('g-room').value === '';
-  $('g-new-title').hidden = !fresh;
-  $('g-new-group').hidden = !fresh || $('g-group').options.length < 2;
-  // %groups answers with every group in full, so ask only when needed
-  if (fresh && !groupsAsked) {
-    groupsAsked = true;
-    loadGroups().then(newLine);
-  }
+function eventPermissions() {
+  // Wire 19 supports guest hosting but has no call event feed.
+  const listeners = data.guests.listeners;
+  if (wire < 20 || !Array.isArray(listeners)) return '';
+  const rows = listeners.map(({ agent, allowed }, i) => {
+    let hint = '';
+    if (agent === 'grubbery') hint = 'This switch covers all apps that Grubbery lets read these events.';
+    if (agent === 'spider') hint = 'This switch lets every thread on your ship hear call events.';
+    return `<div class="item"><div class="grow">${toggle(agent, hint, allowed, 'appEvents:' + i)}</div>
+      <button type="button" class="push danger" aria-label="Remove ${esc(agent)}" data-do="forgetEvents:${i}">Remove</button></div>`;
+  });
+  return section(
+    'Apps that hear calls',
+    list(rows, 'No app has asked for call events.'),
+    '',
+    'Allow an app to see who calls, when a call is answered or ends, and who is on a party line. This gives it no audio, video or power to answer. New requests start off.'
+  );
 }
-$('g-room').onchange = () => { chosen = $('g-room').value; newLine(); };
-
-// a room name from a title: lower case, hyphens, and not one we host
-function roomName(t) {
-  const base = t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'line';
-  let n = base, i = 2;
-  while (hosted.includes(n)) n = base + '-' + i++;
-  return n;
+async function appEvents({ agent, allowed }) {
+  const allow = !allowed;
+  await save('app-events', { agent, allow }, 'guests', g =>
+    g.listeners?.some(a => a.agent === agent && a.allowed === allow)
+  );
+  await done('Call event permission saved');
 }
-
-// a name makes a permanent link, which has no seats and no end
-function linkMode() {
-  const named = $('g-code').value.trim() !== '';
-  $('g-uses-row').hidden = named;
-  $('g-ttl-row').hidden = named;
-  $('g-tail-row').hidden = !named;
-  $('g-make').textContent = named ? 'Make a permanent link' : 'Make an invite link';
-}
-$('g-code').oninput = linkMode;
-
-// a link copied from here works only where this page was opened
-if (location.protocol !== 'https:' || /^(localhost|127\.|\[::1\])/.test(location.hostname)) {
-  $('g-origin').textContent = 'You opened this page at ' + location.origin + '. Guests can only use links from your ship\'s public https address, so copy them from there.';
-  $('g-origin').hidden = false;
-}
-
-$('g-make').onclick = async () => {
-  // a return below still runs the finally before its rebuild lands
-  making = true;
-  try {
-    let name = $('g-room').value;
-    let code = $('g-code').value.trim().toLowerCase().replace(/\s+/g, '-');
-    if (code && !/^[a-z][a-z0-9-]{2,63}$/.test(code)) {
-      banner('A link name is 3 to 64 lower case letters, digits and hyphens, starting with a letter.');
-      return;
+function forgetEvents({ agent }) {
+  confirmAction(
+    'Remove ' + agent + '?',
+    'This removes the app from the call events list. If it asks again, it will reappear switched off.',
+    'Remove',
+    async () => {
+      await save('app-events-forget', agent, 'guests', g =>
+        Array.isArray(g.listeners) && g.listeners.every(a => a.agent !== agent || a.allowed === false)
+      );
+      await done('Call event access removed');
     }
-    // eight random characters: about 41 bits, too many to guess
-    if (code && $('g-tail').checked) {
-      const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      code += '-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => abc[b % 36]).join('');
-    }
-    if (linked.has(code) && !confirm('The link ' + code + ' already exists. Move it to this line?')) return;
-    $('g-make').disabled = true;
-    if (!name) {
-      const title = $('g-title').value.trim();
-      if (!title) {
-        banner('Give the new line a title.');
-        $('g-make').disabled = false;
-        return;
-      }
-      name = roomName(title);
-      if (!await act({ 'open-room': { name, title, members: [], admins: [] } })) return reloadGuests();
-      // the line is open, so a retry after a failed bind does not open another
-      chosen = name;
-      const grp = $('g-group').value;
-      if (grp) {
-        const cut = grp.indexOf('/');
-        const group = { ship: grp.slice(0, cut), name: grp.slice(cut + 1) };
-        if (!await act({ 'bind-room': { name, group } })) {
-          // the page cannot bind a line later
-          banner('The line is open, but it is not tied to the group. Close it and make it again to bind it.');
-          return reloadGuests();
+  );
+}
+function appsView() {
+  const hosts = data.guests.apps.map((a, i) => {
+    const [via, ...names] = a.agent.split('/');
+    const label = names.length ? names.join('/') + ' (through ' + via + ')' : via;
+    return toggle(label, plural(a.rooms.length, 'room') + ' open', a.allowed, 'apphost:' + i);
+  });
+  const alerts = data.debug.senders.map((s, i) => {
+    const details = [
+      s.agent !== s.name ? 'Through ' + s.agent : '',
+      s.last ? 'Last alert ' + ago(s.last) : 'No alerts sent',
+      s.cap ? s.hour + ' of ' + s.cap + ' this hour' : s.hour + ' this hour, no hourly limit',
+      s.waiting ? s.waiting + ' waiting' : '',
+      s.held ? s.held + ' stopped' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return `<div class="item app-limit"><div class="grow">${toggle(s.name, details, s.allowed, 'appalert:' + i)}</div>
+      ${btn('Edit limit…', 'limit:' + i)}</div>`;
+  });
+  return (
+    page('Apps', '', '', 'Manage permissions for apps on this ship.') +
+    eventPermissions() +
+    section(
+      'Host calls',
+      list(hosts, 'No app has asked to host calls.'),
+      '',
+      'Hosting lets an app open rooms for its users. Apps need this ship’s public address to create guest links.'
+    ) +
+    section(
+      'Send alerts',
+      list(alerts, 'No app has sent an alert yet.'),
+      '',
+      data.debug.kinds.notices
+        ? 'New senders start with 30 alerts an hour. Trunk combines alerts sent within five seconds.'
+        : 'Alerts from apps are off in Notifications.'
+    )
+  );
+}
+async function appHost(app) {
+  const allow = !app.allowed;
+  const current = await read('guests');
+  let setOrigin = false;
+  if (allow && !current.origin && publicOrigin) {
+    modal(
+      'Allow hosting?',
+      '<p>Allow ' +
+        esc(app.agent) +
+        ' to open calls for its users?</p>' +
+        toggle('Set public address for app links', location.origin, true, 'formToggle:origin'),
+      'Allow hosting',
+      async (_, form) => {
+        if (checked(form, 'origin')) {
+          const latest = await read('guests');
+          requireValue(
+            !latest.origin || latest.origin === location.origin,
+            'The public address changed. Close and refresh before editing.'
+          );
+          await save('set-origin', location.origin, 'guests', g => g.origin === location.origin);
+          setOrigin = true;
         }
+        await commit();
       }
-      $('g-title').value = '';
+    );
+    return;
+  }
+  return commit();
+  async function commit() {
+    try {
+      await save('app-hosting', { agent: app.agent, allow }, 'guests', g =>
+        g.apps.some(a => a.agent === app.agent && a.allowed === allow)
+      );
+    } catch (e) {
+      if (setOrigin)
+        throw new Error('The public address was saved. Hosting could not be confirmed. ' + e.message);
+      throw e;
     }
-    const ok = code
-      ? await act({ 'guest-link': { code, name, speak: $('g-speak').checked } })
-      : await act({ 'invite-guests': {
-          name,
-          speak: $('g-speak').checked,
-          ttl: Number($('g-ttl').value),
-          uses: Number($('g-uses').value),
-        } });
-    if (ok) {
-      $('g-code').value = '';
-      linkMode();
-      justMade = true;
-    }
-    reloadGuests();
-  } finally {
-    making = false;
+    await done('Hosting permission saved');
   }
-};
-
-async function act(body) {
-  if (bannerBy === 'act') banner('');
-  let r;
-  try {
-    r = await fetch('/apps/trunk/action', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch (e) {
-    banner('That did not work: your ship did not answer.');
-    return false;
-  }
-  if (r.status === 422) banner('Your ship refused that.');
-  else if (r.status !== 204) banner('That did not work: your ship answered ' + r.status + '.');
-  return r.status === 204;
 }
-
-// A section's data with its times as they read now. The poll rebuilds a
-// section only when this changes, since a rebuild drops focus and closes
-// an open select.
-const view = (x) => JSON.stringify(x, (k, v) => (['registered', 'at', 'last'].includes(k) && typeof v === 'number' ? ago(v) : v));
-let lastDevices = '';
-let lastSenders = '';
-
-function render() {
-  const k = data.kinds;
-  for (const f of ['dm', 'club', 'replies', 'calls', 'reads', 'notices']) $('k-' + f).checked = !!k[f];
-  $('k-channel').value = k.channel;
-  $('version').textContent = 'Wire ' + data.wire + ', desk …' + String(data['desk-hash']).slice(-5);
-  renderDevices();
-  renderSenders();
-  renderStatusAndLog();
+async function appAlert(id, patch) {
+  const sender = (await read('debug')).senders.find(s => s.id === id);
+  requireValue(sender, 'This sender is no longer listed. Refresh and try again.');
+  const next = { id, allow: sender.allowed, cap: sender.cap, ...patch };
+  await save('push-app', next, 'debug', d =>
+    d.senders.some(s => s.id === id && s.allowed === next.allow && s.cap === next.cap)
+  );
+  await done('Alert settings saved');
 }
-
-function renderDevices() {
-  const seen = view([data.devices, data.drops]);
-  if (seen === lastDevices) return;
-  lastDevices = seen;
-  const dev = $('devices');
-  dev.replaceChildren();
-  if (!data.devices.length) {
-    dev.append(el('div', 'empty', 'No devices yet. Turn on notifications in Talon on your phone, and it appears here.'));
-  }
-  for (const d of data.devices) {
-    const box = el('div', 'device');
-    const kind = d.platform === 'ios-gateway' ? 'iPhone, through ' : 'Android, through ';
-    box.append(el('div', 'name', d.id));
-    box.append(el('div', 'meta', kind + d.host + (d.caps.length ? ' · understands ' + d.caps.join(', ') : '')));
-    if (d.registered) box.append(el('div', 'meta', 'Registered ' + ago(d.registered)));
-    const last = el('div', 'meta');
-    if (d.sent) last.append('Last push: ' + d.sent.kind + ', ' + ago(d.sent.at));
-    else last.append('No push sent yet');
+function editLimit(s) {
+  modal(
+    s.name + ' alerts',
+    field('Alerts per hour', 'cap', s.cap, '', 'type="number" min="0" max="720" required') +
+      '<small>Use zero for no hourly limit. Trunk still combines alerts sent within five seconds.</small>',
+    'Save changes',
+    v => appAlert(s.id, { cap: +v.cap })
+  );
+}
+function deviceView() {
+  const { devices, drops } = data.debug;
+  const platform = d => (d.platform === 'ios-gateway' ? 'iPhone' : 'Android');
+  const rows = devices.map((d, i) => {
+    const details = [
+      platform(d) + ' through ' + d.host,
+      d.caps.join(', '),
+      d.registered ? 'Registered ' + ago(d.registered) : '',
+      d.sent ? 'Last push was ' + d.sent.kind + ' ' + ago(d.sent.at) : 'No push sent yet',
+    ];
     if (d.last) {
-      const okay = d.last.code >= 200 && d.last.code < 300;
-      const said = okay ? 'delivered' : d.last.code === 0 ? 'no answer' : 'answered ' + d.last.code;
-      last.append(' · ', el('span', okay ? 'ok' : 'err', said));
+      const { code, at } = d.last;
+      details.push(
+        (code >= 200 && code < 300 ? 'Gateway accepted' : !code ? 'No answer' : 'Gateway answered ' + code) +
+          ' ' +
+          ago(at)
+      );
     }
-    box.append(last);
-    const actions = el('div', 'actions');
-    const test = el('button', null, 'Send a test');
-    test.onclick = async () => {
-      test.disabled = true;
-      const nonce = Math.random().toString(36).slice(2);
-      if (await act({ 'push-test': { id: d.id, nonce } })) setTimeout(load, 2500);
-      setTimeout(() => { test.disabled = false; }, 2500);
-    };
-    const remove = el('button', null, 'Remove');
-    remove.onclick = async () => {
-      if (!confirm('Stop sending notifications to ' + d.id + '? The app can register it again.')) return;
-      if (await act({ 'push-unregister': d.id })) load();
-    };
-    actions.append(test, remove);
-    box.append(actions);
-    dev.append(box);
-  }
-  if (data.drops.length) {
-    dev.append(el('div', 'dropped', 'Removed by the ship lately, because their push server said they were gone:'));
-    for (const x of data.drops) {
-      const kind = x.platform === 'ios-gateway' ? 'iPhone' : 'Android';
-      dev.append(el('div', 'dropped', x.id + ' (' + kind + '), answered ' + x.reason + ', ' + ago(x.at)));
+    return `<div class="item device-info"><div class="grow"><b>${esc(d.id)}</b><small>${esc(details.filter(Boolean).join(' · '))}</small></div>
+      <div class="tools">${btn('Send test', 'test:' + i)}${tool('Remove ' + d.id, 'forget:' + i, 'remove')}</div></div>`;
+  });
+  return (
+    page(
+      'Devices',
+      list(rows, 'No devices yet. Enable notifications in a compatible client to register one.'),
+      '',
+      'These devices receive notifications from your ship.'
+    ) +
+    (drops.length
+      ? section(
+          'Recently removed',
+          list(drops.map(d => item(d.id, platform(d) + ' · ' + d.reason + ' · ' + ago(d.at))))
+        )
+      : '')
+  );
+}
+async function testDevice(d) {
+  await post('push-test', { id: d.id, nonce: randomEnding() });
+  notice('Test requested. Check your device.');
+  setTimeout(() => {
+    if (tab === 'devices' && !sheet.open && !busy) refresh();
+  }, 2500);
+}
+function removeDevice(d) {
+  confirmAction(
+    'Remove this device?',
+    'Stop sending notifications to ' + d.id + '? The app can register it again.',
+    'Remove',
+    async () => {
+      await save('push-unregister', d.id, 'debug', actual => !actual.devices.some(x => x.id === d.id));
+      await done('Device removed');
     }
-  }
+  );
+}
+function statusView() {
+  const d = data.debug;
+  const watch = path => (d.watches[path] === 'live' ? badges('Live') : esc(d.watches[path] || 'Unavailable'));
+  return (
+    page(
+      'Diagnostics',
+      info([
+        ['Wire', esc(d.wire)],
+        ['Desk hash', '<code>' + esc(d['desk-hash']) + '</code>'],
+        ['Tlon activity', d.apps.activity ? badges('Running') : 'Not running'],
+        ['Messages', watch('/v4')],
+        ['Read receipts', watch('/v4/reads')],
+        ['Talon settings', d.apps.settings ? 'Found' : 'Not found'],
+        ['Badge count', esc(d.badge ?? 'Unknown')],
+        ['Devices', String(d.devices.length)],
+      ]),
+      btn('Copy report', 'report', '', 'copy'),
+      'The report includes device IDs and recent decisions. Credentials and guest links stay out of it.'
+    ) +
+    section(
+      'Recent activity',
+      list(
+        d.log.map(
+          n => `<div class="item"><time class="log-time" title="${esc(new Date(n.at).toLocaleString())}">${esc(ago(n.at))}</time>
+      <span class="grow">${esc(n.what)}</span></div>`
+        ),
+        'No recent events.'
+      )
+    )
+  );
 }
 
-function renderSenders() {
-  const senders = data.senders || [];
-  const seen = view(senders);
-  if (seen === lastSenders) return;
-  lastSenders = seen;
-  const sd = $('senders');
-  sd.replaceChildren();
-  if (!senders.length) sd.append(el('div', 'empty', 'No app has sent an alert yet.'));
-  for (const x of senders.slice().sort((a, b) => (b.last || 0) - (a.last || 0))) {
-    const row = el('div', 'row');
-    const lab = el('label');
-    lab.htmlFor = 'app-' + x.id;
-    lab.append(x.name);
-    const bits = [];
-    if (x.agent !== x.name) bits.push('through ' + x.agent);
-    bits.push(x.last ? 'last alert ' + ago(x.last) : 'none sent yet');
-    bits.push(x.cap ? x.hour + ' of ' + x.cap + ' this hour' : x.hour + ' this hour');
-    if (x.waiting) bits.push(x.waiting + ' waiting');
-    if (x.held) bits.push(x.held + ' stopped');
-    lab.append(el('span', 'hint', bits.join(' · ')));
-    const box = el('input');
-    box.type = 'checkbox';
-    box.id = 'app-' + x.id;
-    box.checked = !!x.allowed;
-    const cap = el('select');
-    cap.title = 'Most alerts an hour';
-    const caps = [10, 30, 60, 120, 300, 0];
-    if (!caps.includes(x.cap)) caps.push(x.cap);
-    for (const n of caps) {
-      const o = el('option', null, n ? n + ' an hour' : 'No hourly limit');
-      o.value = String(n);
-      cap.append(o);
-    }
-    cap.value = String(x.cap);
-    const save = async () => {
-      box.disabled = true;
-      cap.disabled = true;
-      await act({ 'push-app': { id: x.id, allow: box.checked, cap: Number(cap.value) } });
-      // rebuild even if refused, to give back the switch and its value
-      lastSenders = '';
-      load();
-    };
-    box.onchange = save;
-    cap.onchange = save;
-    const ctl = el('div');
-    ctl.style.display = 'flex';
-    ctl.style.gap = '10px';
-    ctl.style.alignItems = 'center';
-    ctl.append(cap, box);
-    row.append(lab, ctl);
-    sd.append(row);
-  }
-}
-
-function renderStatusAndLog() {
-  const st = $('status');
-  st.replaceChildren();
-  const add = (k, v, good) => {
-    st.append(el('dt', null, k));
-    st.append(el('dd', good === undefined ? null : (good ? 'ok' : 'err'), v));
-  };
-  add('Tlon activity', data.apps.activity ? 'running' : 'not running', data.apps.activity);
-  add('Messages (/v4)', data.watches['/v4'], data.watches['/v4'] === 'live' || !data.devices.length);
-  add('Reads (/v4/reads)', data.watches['/v4/reads'], data.watches['/v4/reads'] === 'live' || !data.devices.length);
-  add('Talon settings', data.apps.settings ? 'found' : 'not found');
-  add('Badge count', data.badge === null ? 'not known yet' : String(data.badge));
-  add('Wire', String(data.wire));
-  add('Desk hash', data['desk-hash']);
-
-  const log = $('log');
-  log.replaceChildren();
-  if (!data.log.length) log.append(el('li', 'empty', 'Nothing yet.'));
-  for (const n of data.log) {
-    const li = el('li');
-    const t = el('time', null, ago(n.at));
-    t.title = new Date(n.at).toLocaleString();
-    li.append(t, el('span', null, n.what));
-    log.append(li);
-  }
-}
-
-async function saveKinds() {
-  const body = { 'push-kinds': {
-    dm: $('k-dm').checked,
-    club: $('k-club').checked,
-    channel: $('k-channel').value,
-    replies: $('k-replies').checked,
-    calls: $('k-calls').checked,
-    reads: $('k-reads').checked,
-    notices: $('k-notices').checked,
-  } };
-  await act(body);
-  load();
-}
-for (const f of ['dm', 'club', 'channel', 'replies', 'calls', 'reads', 'notices']) $('k-' + f).addEventListener('change', saveKinds);
-
-// navigator.clipboard needs a secure context, which a ship on plain
-// http is not, so fall back to the old way
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (e) {
-    const ta = el('textarea');
-    ta.value = text;
-    document.body.append(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-  }
-}
-
-$('copy').onclick = async () => {
-  if (!data) return;
-  await copyText(JSON.stringify(data, null, 2));
-  $('copied').textContent = ' Copied.';
-  setTimeout(() => { $('copied').textContent = ''; }, 3000);
+const views = {
+  server: serverView,
+  callers: callersView,
+  lines: linesView,
+  guests: guestsView,
+  alerts: alertsView,
+  devices: deviceView,
+  apps: appsView,
+  status: statusView,
+};
+const actions = {
+  change: () => changeServer(),
+  clearServer,
+  check: checkSettings,
+  copyServer: () => copy(data.sfu.base, 'Address'),
+  relays: () => editRelays(data.ice),
+  mode: setMode,
+  addShip,
+  removeShip,
+  room: editRoom,
+  newLink: () => newLink(),
+  publicAddress,
+  copyLink: i => copy(linkUrl(linksOf(data.guests)[i]), 'Link'),
+  shareLink: i => shareLink(linksOf(data.guests)[i]),
+  revoke: i => revoke(linksOf(data.guests)[i]),
+  notify: k => notify(k, !data.debug.kinds[k]),
+  apphost: i => appHost(data.guests.apps[i]),
+  appEvents: i => appEvents(data.guests.listeners[i]),
+  forgetEvents: i => forgetEvents(data.guests.listeners[i]),
+  appalert: i => {
+    const s = data.debug.senders[i];
+    return appAlert(s.id, { allow: !s.allowed });
+  },
+  limit: i => editLimit(data.debug.senders[i]),
+  test: i => testDevice(data.debug.devices[i]),
+  forget: i => removeDevice(data.debug.devices[i]),
+  report: () => copy(JSON.stringify(data.debug, null, 2), 'Report'),
 };
 
-load();
-setInterval(() => { if (!document.hidden) load(); }, 15000);
+function menu(show) {
+  const open = narrow.matches && show;
+  $('utility').classList.toggle('open', open);
+  $('menu').setAttribute('aria-expanded', String(open));
+  main.inert = open;
+  if (open) document.querySelector('[aria-current]')?.focus();
+}
+function appearance(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = $('theme');
+  b.innerHTML = icon(dark ? 'sun' : 'moon');
+  b.title = dark ? 'Use light appearance' : 'Use dark appearance';
+  b.setAttribute('aria-label', b.title);
+}
+async function initialize() {
+  const version = await read('version');
+  requireValue(
+    Number.isInteger(version?.wire) && version.wire >= 19,
+    'This page needs Trunk wire 19 or later. Update the desk and reload.'
+  );
+  const who = normalize(await (await request('/~/name')).text());
+  requireValue(shipName(who), 'Couldn’t identify your ship. Try signing in again.');
+  me = who;
+  wire = version.wire;
+  $('ship').innerHTML = identity(me);
+  fillProfiles($('ship'));
+  $('version').textContent = 'Trunk · Wire ' + wire;
+}
+function unavailable(text) {
+  if (text.includes(signedOut)) {
+    profiles.clear();
+    me = null;
+    $('ship').replaceChildren();
+  } else if (Object.keys(data).length) {
+    // Keep the last good view and any explanation of a failed write.
+    if ($('banner').dataset.kind !== 'action')
+      message('Couldn’t update settings. Showing the last saved values. Retrying automatically.', 'load');
+    return;
+  }
+  data = {};
+  main.innerHTML = '<div class="page">Settings unavailable.</div>';
+  message(text, 'load');
+}
+async function refresh(force = false, target = tab) {
+  const id = ++generation,
+    changed = target !== tab;
+  if (changed) {
+    tab = target;
+    data = {};
+    main.innerHTML = '<div class="page">Loading…</div>';
+    main.scrollTop = 0;
+    notice('');
+  }
+  for (const b of document.querySelectorAll('[data-to]')) {
+    if (b.dataset.to === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  }
+  if (force) message();
+  try {
+    if (!me) await initialize();
+    if (id !== generation) return;
+    const keys = resources[tab];
+    const values = await Promise.all(keys.map(read));
+    if (id !== generation || sheet.open) return;
+    if ($('banner').dataset.kind === 'load') message();
+    const next = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
+    if (!force && main.contains(document.activeElement) && document.activeElement.matches('select')) return;
+    if (!force && same(data, next) && tab !== 'guests') return;
+    const scroll = main.scrollTop;
+    const focused = main.contains(document.activeElement) ? document.activeElement.dataset.do : null;
+    data = next;
+    main.innerHTML = '<div class="page">' + views[tab]() + '</div>';
+    main.scrollTop = scroll;
+    fillProfiles(main);
+    if (freshCode && tab === 'guests') {
+      const first = main.querySelector('.fresh [data-do^="copyLink:"]');
+      first?.focus();
+      freshCode = null;
+    } else if (focused) {
+      main.querySelector('[data-do="' + CSS.escape(focused) + '"]')?.focus({ preventScroll: true });
+    }
+  } catch (e) {
+    if (id !== generation) return;
+    unavailable(e.message);
+  }
+}
+
+main.onclick = e => {
+  const key = e.target.closest('button')?.dataset.do;
+  if (!key || busy) return;
+  const [cmd, ...args] = key.split(':');
+  if (Object.hasOwn(actions, cmd)) perform(() => actions[cmd](...args));
+};
+main.onchange = e => {
+  if (e.target.name === 'channel') perform(() => notify('channel', e.target.value));
+};
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || busy) return;
+  if (b.dataset.do === 'dismiss') dismiss();
+  if (b.dataset.do?.startsWith('formToggle:'))
+    b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+});
+sheet.addEventListener('cancel', e => {
+  e.preventDefault();
+  if (!busy) dismiss();
+});
+sheet.addEventListener('close', () => {
+  if (!sheet.open) {
+    const target = previousFocus?.isConnected ? previousFocus : main;
+    if (!main.contains(document.activeElement)) target.focus({ preventScroll: true });
+    previousFocus = null;
+  }
+});
+document.querySelector('nav').innerHTML = Object.entries(tabs)
+  .map(
+    ([k, v]) =>
+      (['alerts', 'status'].includes(k) ? '<hr>' : '') +
+      `<button type="button" data-to="${k}">${icon(k)}${v}</button>`
+  )
+  .join('');
+$('rail').onclick = e => {
+  const key = e.target.closest('[data-to]')?.dataset.to;
+  if (!key || busy) return;
+  menu(false);
+  main.focus({ preventScroll: true });
+  refresh(true, key);
+};
+$('menu').innerHTML = icon('menu');
+$('menu').onclick = () => menu(!$('utility').classList.contains('open'));
+$('scrim').onclick = () => {
+  menu(false);
+  $('menu').focus();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !sheet.open && $('utility').classList.contains('open')) $('scrim').click();
+});
+narrow.onchange = () => menu(false);
+$('theme').onclick = () => appearance(document.documentElement.dataset.theme !== 'dark');
+colors.onchange = () => appearance(colors.matches);
+appearance(colors.matches);
+$('refresh').innerHTML = icon('reload');
+$('refresh').onclick = () => {
+  if (busy || sheet.open) return;
+  profiles.clear();
+  if (me) {
+    $('ship').innerHTML = identity(me);
+    fillProfiles($('ship'));
+  }
+  refresh(true);
+};
+refresh(true);
+function poll() {
+  if (!document.hidden && !sheet.open && !busy && $('banner').dataset.kind !== 'auth') refresh();
+}
+setInterval(poll, 15000);
+document.addEventListener('visibilitychange', poll);
 </script>
 </body>
 </html>

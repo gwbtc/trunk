@@ -46,7 +46,9 @@ function tone() {
   writeFileSync(f, b);
   return f;
 }
-const wav = tone();
+// On macOS Chrome and Brave can capture silence from the WAV file.
+// Their built-in fake microphone produces an audible signal there.
+const wav = process.platform === 'darwin' ? null : tone();
 
 const browsers = [];
 async function page() {
@@ -56,7 +58,7 @@ async function page() {
     args: [
       '--use-fake-device-for-media-stream',
       '--use-fake-ui-for-media-stream',
-      `--use-file-for-fake-audio-capture=${wav}`,
+      ...(wav ? [`--use-file-for-fake-audio-capture=${wav}`] : []),
       '--auto-select-desktop-capture-source=Entire screen',
       '--no-first-run',
     ],
@@ -82,7 +84,7 @@ async function page() {
 
 async function owner() {
   const p = await page();
-  await p.goto(`${SHIP}/~/login`);
+  await p.goto(`${SHIP}/~/login?redirect=/apps/trunk`);
   await p.type('input[name=password]', CODE);
   await Promise.all([p.waitForNavigation(), p.keyboard.press('Enter')]);
   return p;
@@ -222,18 +224,22 @@ async function videoChecks() {
 // the new link marked with Copy focused
 async function pageChecks(o) {
   await o.goto(`${SHIP}/apps/trunk`);
-  await o.waitForSelector('#g-room option');
-  await o.select('#g-room', '');
+  await o.waitForSelector('[data-do="change"]');
+  await o.click('[data-to="guests"]');
+  await o.waitForSelector('[data-do="newLink"]');
+  await o.click('[data-do="newLink"]');
+  await o.select('select[name=room]', '');
   check('New line shows its title field', await o.$eval('#g-new-title', (e) => e.offsetParent !== null));
   const name = 'browser-check-page';
   await o.type('#g-title', 'Browser check page');
+  await o.select('select[name=kind]', 'permanent');
   await o.type('#g-code', name);
   const mode = await o.evaluate(() => ({
-    button: document.querySelector('#g-make').textContent,
+    name: document.querySelector('#g-code').required,
     people: document.querySelector('#g-uses-row').offsetParent !== null,
   }));
-  check('a link name makes it a permanent link', mode.button === 'Make a permanent link' && !mode.people, mode);
-  await o.click('#g-make');
+  check('a permanent link needs a name and has no seat limit', mode.name && !mode.people, mode);
+  await o.click('dialog [type=submit]');
   const made = await until(() => o.evaluate((n) => {
     const f = document.querySelector('.device.fresh');
     return !!f && f.innerText.includes(n) && document.activeElement.textContent === 'Copy link';
@@ -242,13 +248,15 @@ async function pageChecks(o) {
   const code = await o.evaluate(() => ([...document.querySelectorAll('.device.fresh .meta')]
     .map((m) => m.textContent).find((t) => t.includes('/apps/trunk/guest/')) || '').split('/').pop());
   check('a permanent link gets a hard-to-guess ending', new RegExp(`^${name}-[a-z0-9]{8}$`).test(code), code);
-  check('the new-line fields hide again', await o.$eval('#g-new-title', (e) => e.offsetParent === null));
+  check('the new-line fields close again', !await o.$('dialog[open]'));
   // closing the line ends its link too
   await act(o, { 'close-room': { name } });
   // the ship's public address, which apps' links name (wire 19)
+  await o.click('[data-do="publicAddress"]');
   const was = await o.$eval('#g-public', (e) => e.value);
   try {
-    await o.$eval('#g-public', (e) => { e.value = 'https://urbit.example/'; e.dispatchEvent(new Event('change')); });
+    await o.$eval('#g-public', (e) => { e.value = 'https://urbit.example/'; });
+    await o.click('dialog [type=submit]');
     check('the public address field sets the address', await until(() => o.evaluate(
       async () => (await (await fetch('/~/scry/trunk/guests.json')).json()).origin === 'https://urbit.example')));
   } finally {

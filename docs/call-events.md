@@ -14,7 +14,7 @@ Then watch `/events/<agent>` on your own ship's `%trunk`, where `<agent>` is you
 [%pass /calls %agent [our.bowl %trunk] %watch /events/[dap.bowl]]
 ```
 
-The watch is how you ask. The first one puts your agent on the trunk page (`/apps/trunk`), under "Apps that hear calls", switched off. Trunk admits only the agent the path names, as gall reports it. It lists at most 64 agents, and nacks the watch of a new one until the owner removes another. Like trunk's other rules for local agents, this keeps careful apps apart. It is no defence against a hostile agent, which can name any origin for itself.
+The watch is how you ask. The first one puts your agent on the trunk page (`/apps/trunk`), under **Apps → Apps that hear calls**, switched off. Trunk admits only the agent the path names, as gall reports it. It lists at most 64 agents, and nacks the watch of a new one until the owner removes another. Like trunk's other rules for local agents, this keeps careful apps apart. It is no defence against a hostile agent, which can name any origin for itself.
 
 ## What you get
 
