@@ -92,17 +92,16 @@ A listen link is a bearer link. Anyone who has it can listen, watch any camera o
 
 ### The join page (wire 19)
 
-An app's guest link, such as a calendar event's call, opens at `<sfu base>/join/#<ship's host>/<code>`. The join page is trunk's own guest page: `app/trunk/guest.html` as `index.html`, with `guest.js` and `guest.css` beside it. The compose file mounts the `join/` folder read-only at Galène's `/static/join`, as it does `listen/`, and step 2 filled it. Whenever trunk's guest page changes, run step 2's two `cp` lines again. Since the join page started sending a word to the ship (after wire 19's first release), a ship on an older trunk cannot send it back, and its guests land on the ship's own guest page instead. That page works only if `allowOrigin` lists the ship. So copy the new page in only once the ships using this server run the new trunk, or list their origins until then. Files in a mounted folder update live, so the new copies are served at once, with no restart and no `docker cp`. On a call server that is not a checkout of this repo, copy the three files there from one.
+An app's guest link, such as a calendar event's call, opens at `<sfu base>/join/#<ship's host>/<code>`. The join page is trunk's own guest page: `app/trunk/guest.html` as `index.html`, with `guest.js` and `guest.css` beside it. The compose file mounts the `join/` folder read-only at Galène's `/static/join`, as it does `listen/`, and step 2 filled it. Whenever trunk's guest page changes, run step 2's two `cp` lines again. Since the join page started sending a word to the ship (after wire 19's first release), a ship on an older trunk cannot send it back, and its guests land on the ship's own guest page instead. That page works only if Galène takes the ship's origin (step 5). So without step 5's `/ws` block, copy the new page in only once the ships using this server run the new trunk, or list their origins until then. Files in a mounted folder update live, so the new copies are served at once, with no restart and no `docker cp`. On a call server that is not a checkout of this repo, copy the three files there from one.
 
 The page fetches nothing from the ship, since Galène's CSP would refuse it. It sends the guest to the ship's guest page, which sends them back with a ticket in the fragment, and the call runs on Galène's own origin. So the join page needs no `allowOrigin` entry, and a new ship on this server needs no change here. `docs/guest-seats.md`, "The join page", has the steps.
 
 ## 5. Guests (wire 16 to 19)
 
-People with no ship join through a page the ship serves, and an app on the ship may serve its own. Galène refuses a websocket from another origin, so list the ship's origin in `galene/data/config.json`. Galène re-reads the file when it changes, so no restart is needed. Guests from an app's link (wire 19) instead join on the join page from step 4, on Galène's own origin, which needs no entry.
+People with no ship join through a page the ship serves, and an app on the ship may serve its own. Galène refuses a websocket from a page on another origin. The nginx vhost below lets every ship's pages in, so no ship needs listing. Set `proxyURL` in `galene/data/config.json`. Galène re-reads the file when it changes, so no restart is needed.
 
 ```json
-{"proxyURL": "https://calls.example.com",
- "allowOrigin": ["https://your.ship.example"]}
+{"proxyURL": "https://calls.example.com"}
 ```
 
 If the ship's pages are https, Galène must be too. A browser will not let an https page load `protocol.js` from, or open a websocket to, plain http. Apps' links need the schemes to match too. Trunk refuses to make one while the ship's public address and the call server differ in http or https. Put a TLS front before :8444, such as this nginx vhost, and get it a certificate with `certbot --nginx -d calls.example.com`, which adds the `listen 443 ssl` lines:
@@ -116,6 +115,19 @@ server {
     # WHIP is unused, and an OPTIONS there lists Galène's ICE servers,
     # TURN password included, to anyone
     location ~ "/\.whip$" { return 404; }
+    # Any ship's page may open the websocket. Galène takes one with no
+    # Origin header, and the ticket still decides who joins a room.
+    location = /ws {
+        proxy_pass http://127.0.0.1:8444;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header Origin "";
+        # a party line is a long-lived socket
+        proxy_read_timeout 24h;
+        proxy_send_timeout 24h;
+    }
     location / {
         proxy_pass http://127.0.0.1:8444;
         proxy_http_version 1.1;
@@ -129,6 +141,8 @@ server {
     }
 }
 ```
+
+The `location = /ws` block is what lets a member of a party line join from a web page on their own ship, such as a grubbery app's, when another ship hosts the line. Their page's origin is their ship, not the host's, and Galène's `allowOrigin` takes exact origins with no wildcard. Without the block, every member's ship would need an entry. Any website can then open a socket to Galène, but it cannot join a room without a ticket, and Galène keeps no cookies for a site to misuse. This holds only while every group is gated by tickets, as step 1's is. To let in only the ships you choose, leave the block out and list each ship in `config.json`, as in `"allowOrigin": ["https://your.ship.example"]`.
 
 Set `proxyURL` to that host, as above, so Galène's `.status` names it. Port 8444 stays closed to the outside, since the compose file binds it to loopback, and nginx reaches it there. If step 3 used the `http://` base for a test, point `%set-sfu` at the https base now:
 
